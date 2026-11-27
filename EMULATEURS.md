@@ -182,8 +182,21 @@ vérifier l'adresse (`curl -s -o /dev/null -w '%{http_code}\n' https://cdn.emula
 lancer un jeu et charger une sauvegarde d'état. Une ancienne sauvegarde d'état peut ne plus se charger avec de
 nouveaux cœurs : faire une sauvegarde en jeu avant de changer.
 
-Modifier : copie datée, `diff`, `py_compile`, tests
-(`cd /srv/data/server/emulateurs && /opt/miniconda3/bin/python -m unittest discover -s tests`), `sha256sum`.
+Modifier : copie datée (dans le scratchpad, jamais dans le projet), `diff`, `py_compile`, tests, `sha256sum`.
+
+**Tests** (`tests/test_serveur.py`, 34 tests, dossier temporaire : ni ROM ni `saves/` touchés) :
+```bash
+cd /srv/data/server/emulateurs
+/opt/miniconda3/bin/python -m unittest discover -s tests -v                            # complète ≈ 4 s, pic ≈ 255 Mo
+EMULATEURS_TESTS_RAPIDES=1 /opt/miniconda3/bin/python -m unittest discover -s tests    # rapide ≈ 4 s, pic ≈ 60 Mo
+```
+La **suite rapide** ignore les tests lents (aujourd'hui le seul corps de 96 Mo, `test_etat_trop_volumineux`) ; la
+**suite complète reste due avant chaque commit**. Règles (machine peu puissante, contexte section 2) : mesurer la durée
+de chaque test avant de couper ; un test lent se marque `@lent`, il ne se supprime pas ; aucune pause fixe (attendre
+l'élément ou la réponse) ; jamais deux suites lourdes en même temps. La moitié du temps est l'import de FastAPI (≈ 2 s).
+Le banc de page du refactor (Firefox, hors du projet : `/home/pc/Claude/emulateurs-refactor/LISEZMOI.md`) suit les mêmes
+règles : un seul Firefox, un onglet par parcours, ≈ 40-55 s, rapide ≈ 30 s (même variable).
+
 Ajouter une route : dans le module de `emu/routes/` de sa fonction ; **`/{nom}` (BIOS à la racine) reste incluse
 en dernier** dans `app.py`, sinon elle capture la page et `/static`. Statiques versionnés (`?v=<date>`) : un rafraîchissement
 suffit ; seuls `app.py` et `emu/` demandent `sudo systemctl restart emulateurs-web`. Un jeu déposé par Samba apparaît en 45 s.

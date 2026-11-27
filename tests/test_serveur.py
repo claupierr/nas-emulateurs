@@ -2,6 +2,8 @@
 
     cd /srv/data/server/emulateurs && /opt/miniconda3/bin/python -m unittest discover -s tests -v
 
+Suite rapide pendant un développement : EMULATEURS_TESTS_RAPIDES=1 ignore les tests lents (gros fichiers ; il n'y a
+ni navigateur ni réseau ici). La suite complète reste à passer avant chaque commit.
 Tout se passe dans un dossier temporaire (ROM factices, sauvegardes, réglages) : ni Documents ni saves/ ne sont
 touchés. L'environnement EMU_* est fixé AVANT l'import du serveur, qui le lit au chargement.
 """
@@ -19,6 +21,8 @@ from contextlib import redirect_stderr
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
+RAPIDE = os.environ.get("EMULATEURS_TESTS_RAPIDES") == "1"
+lent = unittest.skipIf(RAPIDE, "suite rapide (EMULATEURS_TESTS_RAPIDES=1) : test lent ignoré")
 TMP = Path(tempfile.mkdtemp(prefix="emu-tests-"))
 ROMS = TMP / "roms"
 
@@ -212,6 +216,10 @@ class Etats(unittest.TestCase):
         self.assertEqual(client.put(self.url(1, jid="0000000000000000"), content=b"E").status_code, 404)
         self.assertEqual(client.get(self.url(1, jid="ZZ")).status_code, 400)
         self.assertEqual(client.get(self.url(1)).status_code, 404)
+
+    @lent
+    def test_etat_trop_volumineux(self):
+        # gros fichier : 96 Mo en mémoire ; pic de la suite ≈ 255 Mo avec lui, ≈ 60 Mo sans (mesuré le 27/11/2026)
         self.assertEqual(client.put(self.url(1), content=b"\0" * (config.MAX_ETAT + 1)).status_code, 413)
 
     def test_vignette_et_suppression(self):

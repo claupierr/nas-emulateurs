@@ -31,7 +31,7 @@ browser ──► FastAPI (web/app.py) ──► ROM folders (read-only)
 |---|---|
 | `web/app.py` | FastAPI entry point (`uvicorn app:app`): assembles the routes in order; `--info` |
 | `web/emu/` | server package, one module per function: config, console catalogue, ROM inventory, saves, cheat codes, settings, `routes/` |
-| `tests/` | server tests (`python -m unittest discover -s tests`), run in a temporary folder |
+| `tests/` | server tests (`python -m unittest discover -s tests`, ≈ 4 s), run in a temporary folder; `EMULATEURS_TESTS_RAPIDES=1` skips the slow ones (96 MB body) during development, the full suite is due before each commit |
 | `web/index.html` | single-page front end |
 | `web/static/js/app.js` | menus, navigation, controller mapping page |
 | `web/static/js/player.js` | game player: EmulatorJS setup, overlay menu, gamepad bridge, cheats |
