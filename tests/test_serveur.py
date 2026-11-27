@@ -1,4 +1,4 @@
-"""Tests du serveur emulateurs (web/app.py) : inventaire, fichiers, sauvegardes, codes, réglages, page.
+"""Tests du serveur emulateurs (web/app.py et paquet web/emu/) : inventaire, fichiers, sauvegardes, codes, réglages, page.
 
     cd /srv/data/server/emulateurs && /opt/miniconda3/bin/python -m unittest discover -s tests -v
 
@@ -60,10 +60,11 @@ os.environ.update(
 )
 
 sys.path.insert(0, str(RACINE / "web"))
-import app as serveur  # noqa: E402  (l'environnement doit être fixé avant)
+from app import app  # noqa: E402  (l'environnement doit être fixé avant)
+from emu import config, fichiers, inventaire  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-client = TestClient(serveur.app)
+client = TestClient(app)
 
 
 def tearDownModule():
@@ -75,8 +76,7 @@ def ident(rel: str) -> str:
 
 
 def vider_caches():
-    serveur._cache_dossiers[0] = 0.0
-    serveur._cache_jeux.clear()
+    inventaire.vider_caches()
 
 
 def jeux(cid: str) -> list:
@@ -88,31 +88,31 @@ ZELDA = ident("Zelda.nes")
 
 class Utilitaires(unittest.TestCase):
     def test_titre_lisible(self):
-        self.assertEqual(serveur.titre_lisible("Super_Mario_World (Europe) [!].sfc"), "Super Mario World (Europe)")
-        self.assertEqual(serveur.titre_lisible("a.b.c [h1].nes"), "a b c")
+        self.assertEqual(inventaire.titre_lisible("Super_Mario_World (Europe) [!].sfc"), "Super Mario World (Europe)")
+        self.assertEqual(inventaire.titre_lisible("a.b.c [h1].nes"), "a b c")
 
     def test_cle_tri_sans_article(self):
-        self.assertEqual(serveur.cle_tri("The Battle"), "battle")
-        self.assertEqual(serveur.cle_tri("Les Ponts"), "ponts")
-        self.assertEqual(serveur.cle_tri("Lemmings"), "lemmings")
+        self.assertEqual(inventaire.cle_tri("The Battle"), "battle")
+        self.assertEqual(inventaire.cle_tri("Les Ponts"), "ponts")
+        self.assertEqual(inventaire.cle_tri("Lemmings"), "lemmings")
 
     def test_jetons_distinguent_nes_et_snes(self):
-        self.assertIn("NES", serveur.jetons("A-NES"))
-        self.assertNotIn("NES", serveur.jetons("D-SNES"))
+        self.assertIn("NES", inventaire.jetons("A-NES"))
+        self.assertNotIn("NES", inventaire.jetons("D-SNES"))
 
     def test_dans(self):
-        self.assertTrue(serveur.dans(ROMS / "A-NES", ROMS))
-        self.assertFalse(serveur.dans(TMP / "roms-bis", ROMS))
-        self.assertFalse(serveur.dans(ROMS / ".." / "dehors", ROMS))
+        self.assertTrue(fichiers.dans(ROMS / "A-NES", ROMS))
+        self.assertFalse(fichiers.dans(TMP / "roms-bis", ROMS))
+        self.assertFalse(fichiers.dans(ROMS / ".." / "dehors", ROMS))
 
     def test_json_abime_signale_et_remplace(self):
         p = TMP / "abime.json"
         p.write_text("{pas du json", encoding="utf-8")
         erreur = io.StringIO()
         with redirect_stderr(erreur):
-            self.assertEqual(serveur.lire_json(p, {"defaut": 1}), {"defaut": 1})
+            self.assertEqual(fichiers.lire_json(p, {"defaut": 1}), {"defaut": 1})
         self.assertIn("ignoré", erreur.getvalue())
-        self.assertEqual(serveur.lire_json(TMP / "absent.json", []), [])
+        self.assertEqual(fichiers.lire_json(TMP / "absent.json", []), [])
 
 
 class Inventaire(unittest.TestCase):
@@ -192,7 +192,7 @@ class Etats(unittest.TestCase):
         r = client.put(self.url(2) + "?core=nestopia", content=b"ETAT")
         self.assertEqual(r.status_code, 200)
         slots = r.json()["slots"]
-        self.assertEqual(len(slots), serveur.NB_SLOTS)
+        self.assertEqual(len(slots), config.NB_SLOTS)
         self.assertEqual((slots[1]["vide"], slots[1]["core"], slots[1]["taille"]), (False, "nestopia", 4))
         self.assertTrue(slots[0]["vide"])
         g = client.get(self.url(2))
@@ -208,11 +208,11 @@ class Etats(unittest.TestCase):
     def test_garde_fous(self):
         self.assertEqual(client.put(self.url(1), content=b"").status_code, 400)
         self.assertEqual(client.put(self.url(0), content=b"E").status_code, 400)
-        self.assertEqual(client.put(self.url(serveur.NB_SLOTS + 1), content=b"E").status_code, 400)
+        self.assertEqual(client.put(self.url(config.NB_SLOTS + 1), content=b"E").status_code, 400)
         self.assertEqual(client.put(self.url(1, jid="0000000000000000"), content=b"E").status_code, 404)
         self.assertEqual(client.get(self.url(1, jid="ZZ")).status_code, 400)
         self.assertEqual(client.get(self.url(1)).status_code, 404)
-        self.assertEqual(client.put(self.url(1), content=b"\0" * (serveur.MAX_ETAT + 1)).status_code, 413)
+        self.assertEqual(client.put(self.url(1), content=b"\0" * (config.MAX_ETAT + 1)).status_code, 413)
 
     def test_vignette_et_suppression(self):
         client.put(self.url(3) + "?core=fceumm", content=b"E")
@@ -295,7 +295,7 @@ class Reglages(unittest.TestCase):
         self.assertEqual(client.put(self.url, json={"core": "fceumm"}).status_code, 400)
         self.assertEqual(client.put(self.url, json=[1]).status_code, 400)
         self.assertEqual(client.put(self.url, content=b"x").status_code, 400)
-        self.assertEqual(client.put(self.url, content=b" " * (serveur.MAX_CONFIG + 1)).status_code, 413)
+        self.assertEqual(client.put(self.url, content=b" " * (config.MAX_CONFIG + 1)).status_code, 413)
 
     def test_coeur_inconnu_ecarte_a_la_lecture(self):
         (TMP / "config" / "snes.json").write_text(json.dumps({"core": "bidon"}), encoding="utf-8")
@@ -312,7 +312,7 @@ class Reglages(unittest.TestCase):
         self.assertEqual(r["manette"], {"modificateur": 8, "sauver": 4, "charger": 5, "menu": 9})
         (TMP / "config" / "reglages.json").write_text(json.dumps({"emulatorjs": ""}), encoding="utf-8")
         try:
-            self.assertEqual(client.get("/api/reglages").json()["emulatorjs"], serveur.CDN_DEFAUT)
+            self.assertEqual(client.get("/api/reglages").json()["emulatorjs"], config.CDN_DEFAUT)
         finally:
             (TMP / "config" / "reglages.json").unlink()
 

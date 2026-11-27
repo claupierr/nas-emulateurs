@@ -2,7 +2,7 @@
 
 > Référence du projet, à la racine de `/srv/data/server/emulateurs/` ; dépôt privé
 > `git@github.com:claupierr/nas-emulateurs.git`. Contexte général : `/srv/data/server/admin/CONTEXTE-SERVEUR-nas.md`.
-> **Le système réel fait foi.** Mise à jour : **04/11/2026**.
+> **Le système réel fait foi.** Mise à jour : **27/11/2026**.
 
 ---
 
@@ -25,7 +25,7 @@ sert les fichiers, garde sauvegardes et réglages. ROM ouvertes **en lecture seu
 
 - Autre extension, ou nom commençant par un point : **absent** de la bibliothèque. Parcours **récursif**.
 - Neo Geo : `neogeo.zip`, `neogeo.7z`, `pgm.zip`, `decrypted.zip` écartés (fichiers système) ; BIOS servi :
-  `neogeo.zip`, à défaut `neogeo.7z` (clé `bios` dans `app.py`).
+  `neogeo.zip`, à défaut `neogeo.7z` (clé `bios` dans `web/emu/catalogue.py`).
 - **Dossier d'une console**, par priorité : `EMU_ROMS_<CONSOLE>` du `.env`, puis `config/dossiers.json`
   (`{"neogeo": "F-NEOGEO"}`, écrit à la main), puis reconnaissance par le nom (`NES`, `SNES`, `MEGADRIVE`,
   `SUPERNINTENDO`, `SEGAGENESIS`…). Un `..` ne sort pas de `EMU_ROMS`. Cache **45 s**, comme l'inventaire.
@@ -37,8 +37,12 @@ sert les fichiers, garde sauvegardes et réglages. ROM ouvertes **en lecture seu
 ```
 /srv/data/server/emulateurs/
 ├── EMULATEURS.md · .env (600) · .gitignore · notes.txt (non suivi) · emulateurs-web.service (copie de l'unité)
+├── tests/test_serveur.py   tests du serveur (unittest, dossier temporaire : ni ROM ni saves/ touchés)
 ├── web/
-│   ├── app.py              FastAPI : inventaire, fichiers, sauvegardes, réglages
+│   ├── app.py              point d'entrée (uvicorn app:app) : assemble les routes DANS L'ORDRE, --info
+│   ├── emu/                paquet du serveur, un module par fonction : config (.env, limites, CDN) · catalogue
+│   │                       (consoles) · fichiers · controles · inventaire · sauvegardes · codes · reglages · info
+│   │                       · routes/ (inventaire, fichiers, etats, codes, reglages, page)
 │   ├── index.html          page unique
 │   └── static/  css/app.css · js/app.js (menus, mappage) · js/player.js (EmulatorJS, surimpression,
 │                pont manettes) · js/diag.js (diagnostic, à la demande) · img/ (illustrations des manettes)
@@ -170,7 +174,7 @@ FastAPI et uvicorn de Miniconda `base`. Tailscale seulement (UFW), sans mot de p
 Source d'EmulatorJS (`/static/emulatorjs/data/` pour une copie locale ; vide = CDN) et combinaison manette de repli
 (Select + L1 / R1 / Start) tant qu'aucun raccourci n'est affecté.
 
-**Version d'EmulatorJS épinglée** (`4.2.3`, dans `CDN_DEFAUT` de `app.py` et dans `reglages.json` s'il la
+**Version d'EmulatorJS épinglée** (`4.2.3`, dans `CDN_DEFAUT` de `web/emu/config.py` et dans `reglages.json` s'il la
 définit) : `stable/` change sans prévenir, et les sauvegardes d'état dépendent de la version des cœurs. Changer de
 version : lire les notes (GitHub `EmulatorJS/EmulatorJS` → Releases ; suivi par Watch → Custom → Releases),
 vérifier l'adresse (`curl -s -o /dev/null -w '%{http_code}\n' https://cdn.emulatorjs.org/<V>/data/loader.js`
@@ -178,8 +182,11 @@ vérifier l'adresse (`curl -s -o /dev/null -w '%{http_code}\n' https://cdn.emula
 lancer un jeu et charger une sauvegarde d'état. Une ancienne sauvegarde d'état peut ne plus se charger avec de
 nouveaux cœurs : faire une sauvegarde en jeu avant de changer.
 
-Modifier : copie datée, `diff`, `py_compile`, `sha256sum`. Statiques versionnés (`?v=<date>`) : un rafraîchissement
-suffit ; seul `app.py` demande `sudo systemctl restart emulateurs-web`. Un jeu déposé par Samba apparaît en 45 s.
+Modifier : copie datée, `diff`, `py_compile`, tests
+(`cd /srv/data/server/emulateurs && /opt/miniconda3/bin/python -m unittest discover -s tests`), `sha256sum`.
+Ajouter une route : dans le module de `emu/routes/` de sa fonction ; **`/{nom}` (BIOS à la racine) reste incluse
+en dernier** dans `app.py`, sinon elle capture la page et `/static`. Statiques versionnés (`?v=<date>`) : un rafraîchissement
+suffit ; seuls `app.py` et `emu/` demandent `sudo systemctl restart emulateurs-web`. Un jeu déposé par Samba apparaît en 45 s.
 
 ---
 

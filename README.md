@@ -29,7 +29,9 @@ browser ──► FastAPI (web/app.py) ──► ROM folders (read-only)
 
 | Path | Role |
 |---|---|
-| `web/app.py` | FastAPI server: ROM inventory, file serving, saves, settings, cheat codes |
+| `web/app.py` | FastAPI entry point (`uvicorn app:app`): assembles the routes in order; `--info` |
+| `web/emu/` | server package, one module per function: config, console catalogue, ROM inventory, saves, cheat codes, settings, `routes/` |
+| `tests/` | server tests (`python -m unittest discover -s tests`), run in a temporary folder |
 | `web/index.html` | single-page front end |
 | `web/static/js/app.js` | menus, navigation, controller mapping page |
 | `web/static/js/player.js` | game player: EmulatorJS setup, overlay menu, gamepad bridge, cheats |
@@ -139,7 +141,7 @@ The server has **no authentication**. It is meant for a private network, here a 
 
 EmulatorJS has a number of undocumented behaviours that this project works around: arcade ROM URLs must end with the real file name, `HEAD` must be allowed on file routes, the arcade BIOS must not be extracted, controls must not be rewritten after start-up, cores cannot disable a single cheat code, and more. They are all listed in section 5 of [`EMULATEURS.md`](EMULATEURS.md), which should be read before changing the player.
 
-Static files are versioned automatically from their modification time, so a browser refresh is enough after editing them; only changes to `app.py` require restarting the server.
+Static files are versioned automatically from their modification time, so a browser refresh is enough after editing them; only changes to `app.py` or `emu/` require restarting the server.
 
 ## Credits
 
