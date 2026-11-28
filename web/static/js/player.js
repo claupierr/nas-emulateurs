@@ -345,8 +345,14 @@ const PLAYER = (() => {
         method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body: donnees,
       }).then(verifier);
 
+      // Vignette : EmulatorJS 4.2.3 attend SANS LIMITE que le cœur écrive l'image, ce qu'il ne fait
+      // qu'en tournant (jamais en pause). Au-delà de 2 s, la sauvegarde se termine sans vignette.
       try {
-        let image = await gm.screenshot();
+        let image = await Promise.race([
+          gm.screenshot(),
+          new Promise((resoudre) => setTimeout(() => resoudre(null), 2000)),
+        ]);
+        if (!image) console.warn("vignette non reçue du cœur en 2 s : sauvegarde sans vignette");
         if (image && image.screenshot) image = image.screenshot;
         if (image) {
           await fetch(`/api/image/${partie.cid}/${partie.jid}/${slot}`, {
@@ -705,7 +711,9 @@ const PLAYER = (() => {
       aide: `Cœur ${partie.core}. La partie est enregistrée sur le serveur, dans la sauvegarde du mardi.`,
       slots: await slots(), autoriserVide: true, effacable: true, coeur: partie.core,
     });
-    if (n !== null) { await sauver(n); fermerMenu(); }
+    // Le menu se referme AVANT la sauvegarde : le cœur doit tourner pour produire la vignette (D8 de
+    // l'audit : en pause, la sauvegarde restait suspendue jusqu'à la reprise). Comme « Charger ».
+    if (n !== null) { fermerMenu(); await sauver(n); }
     else { EMU.focusPremier($("#surimpression")); }
   });
 

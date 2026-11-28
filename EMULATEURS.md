@@ -152,6 +152,10 @@ Rien de ceci n'est documenté en amont.
   cœur **ne sait pas désactiver un code** (fceumm ignore `enabled`) : chaque changement vide la liste et remet les
   seuls actifs, index consécutifs. Un code « RAM » laisse sa dernière valeur. EmulatorJS vide la liste juste avant
   `EJS_onGameStart` : les codes sont appliqués là, jamais avant.
+- ⚠️ **Vignette** : `gameManager.screenshot()` attend **sans limite** que le cœur écrive l'image, ce qu'il ne fait
+  qu'en tournant. Jamais en pause : « Sauvegarder » du menu referme donc le menu **avant** de sauvegarder, et l'attente
+  est bornée à 2 s (au-delà : sauvegarde sans vignette, avertissement dans la console). Avant le 27/11/2026, la
+  sauvegarde restait suspendue sous le menu (état écrit, ni vignette ni message) jusqu'à la reprise.
 - `fr-FR` **n'existe pas** sur le CDN : ne pas définir `EJS_language`.
 
 ---
