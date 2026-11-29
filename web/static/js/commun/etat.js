@@ -18,8 +18,6 @@ export const etat = {
   raccourcis: null,    // sauvegarde et chargement rapides
   modifie: false,      // modifications non enregistrées
   mapJoueur: 0,        // onglet de joueur affiché
-  // fermeture de la fenêtre ouverte, pour Échap et le bouton B de la manette
-  fermerMappage: null, fermerConfirmation: null, fermerTriche: null, fermerDialogue: null,
 };
 
 // Aucun périphérique imposé : les quatre joueurs suivent l'ordre de branchement.

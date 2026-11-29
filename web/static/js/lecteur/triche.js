@@ -3,11 +3,11 @@
 
 import { verifier } from "../commun/api.js";
 import { $, h } from "../commun/dom.js";
-import { etat } from "../commun/etat.js";
 import { message } from "../commun/messages.js";
 import { SVG_POUBELLE } from "../consoles/dessins.js";
 import { confirmer } from "../fenetres/confirmation.js";
 import { focusPremier } from "../navigation/focus.js";
+import { ouvrirFenetre, retirerFenetre } from "../fenetres/pile.js";
 import { gestionnaire } from "./emulatorjs.js";
 import { partie } from "./partie.js";
 
@@ -140,18 +140,12 @@ function ouvrirCodes() {
   return new Promise((resoudre) => {
     const fermer = () => {
       boite.hidden = true;
-      document.removeEventListener("keydown", surTouche, true);
-      etat.fermerTriche = null;
+      retirerFenetre(boite);
       resoudre();
     };
-    const surTouche = (ev) => {
-      if (ev.key !== "Escape" || !$("#confirmation").hidden) return;
-      ev.stopPropagation(); ev.preventDefault(); fermer();
-    };
-    document.addEventListener("keydown", surTouche, true);
+    ouvrirFenetre(boite, fermer);
     $("#triche-fermer").onclick = fermer;
     boite.onclick = (ev) => { if (ev.target === boite) fermer(); };
-    etat.fermerTriche = fermer;
   });
 }
 

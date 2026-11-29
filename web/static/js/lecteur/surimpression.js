@@ -4,6 +4,7 @@
 
 import { $ } from "../commun/dom.js";
 import { etat } from "../commun/etat.js";
+import { fenetreOuverte } from "../fenetres/pile.js";
 import { focusPremier } from "../navigation/focus.js";
 import { montrerCurseur } from "./barre-ejs.js";
 import { rendreLeFocusAuJeu } from "./clavier.js";
@@ -50,7 +51,7 @@ export function fermerMenu() {
 }
 
 export function basculerMenu() {
-  if (!$("#triche").hidden) return;     // la fenêtre des codes se ferme d'abord
+  if (fenetreOuverte()) return;     // une fenêtre ouverte par-dessus se ferme d'abord
   partie.menuOuvert ? fermerMenu() : ouvrirMenu();
 }
 

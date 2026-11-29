@@ -6,11 +6,12 @@ import { $ } from "../commun/dom.js";
 import { crochets, etat } from "../commun/etat.js";
 import { message } from "../commun/messages.js";
 import { AXES_PAD, BOUTONS_PAD } from "../consoles/touches.js";
+import { fenetreOuverte } from "../fenetres/pile.js";
 import { affecter, mappageAffiche, zoneMappage } from "../mappage/capture.js";
 import { dessinerMappage } from "../mappage/tableau.js";
 import { deplacer, focusPremier } from "../navigation/focus.js";
 import { retourArriere } from "../navigation/retour.js";
-import { ZONE_MORTE, appuiUnique, appuye, axes, pad, padsConnus } from "./lecture.js";
+import { ZONE_MORTE, appuye, axes, pad, padsConnus } from "./lecture.js";
 
 // Les manettes ne sont PLUS scrutées en permanence : la liste n'est établie
 // qu'à la demande (bouton de rafraîchissement), au chargement de la page, et
@@ -19,7 +20,7 @@ import { ZONE_MORTE, appuiUnique, appuye, axes, pad, padsConnus } from "./lectur
 export function rafraichirManettes(silencieux) {
   const pads = [...navigator.getGamepads()].filter(Boolean);
   etat.manettes = pads.map((p) => ({ index: p.index, id: p.id }));
-  pad.repos.clear();
+  pad.calibrage.vider();
   majPastille();
   if (!etat.manettes.length && etat.surPad) etat.surPad([]);   // relâcher les entrées
   demarrerBoucle();
@@ -57,8 +58,7 @@ function tourDeBoucle() {
   if (!pads.length) return;
   if (mappageAffiche()) temoinManette(pads);
   if (etat.capture) { capturerPad(pads); return; }
-  const menuVisible = !etat.enJeu || !$("#mappage").hidden || !$("#confirmation").hidden
-    || !$("#dialogue").hidden || !$("#surimpression").hidden;
+  const menuVisible = !etat.enJeu || fenetreOuverte() || !$("#surimpression").hidden;
   if (menuVisible) naviguerAvecPad(pads);
 }
 
@@ -85,11 +85,11 @@ function naviguerAvecPad(pads) {
     }
   } else { pad.repete = false; pad.dernierMouvement = 0; pad.repetitions = 0; }
 
-  appuiUnique("valider", valider, () => {
+  pad.fronts.front("valider", valider, () => {
     const el = document.activeElement;
     if (el && el.classList.contains("nav")) el.click(); else focusPremier();
   });
-  appuiUnique("retour", retour, retourArriere);
+  pad.fronts.front("retour", retour, retourArriere);
 }
 
 // Lecture d'un bouton ou d'une direction de manette pour la page de mappage.

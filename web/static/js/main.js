@@ -8,6 +8,7 @@
  *   mappage/  tableau · capture          fenetres/  emplacements · confirmation
  *   manettes/lecture · navigation/focus · consoles/ (touches, roles, dessins, coeurs) · commun/
  * Seule remontée : crochets.rafraichirManettes (commun/etat.js), posé par manettes/boucle.js.
+ * fenetres/pile.js (fenêtres ouvertes, la plus récente au sommet) est sans dépendance : tout module peut l'importer.
  *
  * Les écouteurs sont posés DANS L'ORDRE d'origine (menus, puis lecteur) : la navigation au clavier doit écouter
  * « keydown » avant le relais du clavier en jeu, et les raccourcis du jeu l'interceptent en phase de capture. */
@@ -25,6 +26,7 @@ import { initSurimpression } from "./lecteur/surimpression.js";
 import { initTriche } from "./lecteur/triche.js";
 import { initManettes, rafraichirManettes } from "./manettes/boucle.js";
 import { initClavier } from "./navigation/clavier.js";
+import { initPile } from "./fenetres/pile.js";
 
 // Menus (ancien app.js)
 initClavier();
@@ -44,6 +46,9 @@ initActions();
 initLissage();
 initTriche();
 initReglages();
+
+// Échap des fenêtres ouvertes : en dernier, après les raccourcis du jeu (voir fenetres/pile.js).
+initPile();
 
 // Diagnostic (diag.js, importé à la main depuis la console) : lecture seule.
 window.EMU_DIAG = {

@@ -375,7 +375,8 @@ class ModulesDeLaPage(unittest.TestCase):
                 with self.subTest(module=module.relative_to(self.JS).as_posix(), cible=chemin):
                     self.assertTrue(cible.is_file(), "fichier importé absent")
                     exportes = set(self.EXPORT.findall(cible.read_text(encoding="utf-8")))
-                    manquants = {n.strip() for n in noms.split(",") if n.strip()} - exportes
+                    importes = {n.split(" as ")[0].strip() for n in noms.split(",") if n.strip()}
+                    manquants = importes - exportes
                     self.assertFalse(manquants, f"non exportés par {chemin}")
 
     def test_aucun_module_orphelin(self):

@@ -1,5 +1,5 @@
 /* Manettes → cœur d'émulation (simulateInput), d'après le mappage de la console,
- * avec calibrage du repos des axes ; front montant des raccourcis.
+ * avec calibrage du repos des axes (manettes/lecture.js).
  * Module de la page (static/js/lecteur/pont-manettes.js). */
 
 import { AXES_PAD, BOUTONS_PAD } from "../consoles/touches.js";
@@ -13,13 +13,6 @@ import { NB_ENTREES, partie } from "./partie.js";
 // de la console ; le périphérique de chaque joueur est donné par padDuJoueur.
 const ANALOGIQUES = [16, 17, 18, 19, 20, 21, 22, 23];
 
-// Position de repos de chaque manette, relevée à la première lecture.
-function repos(p) {
-  let r = partie.repos[p.index];
-  if (!r) { r = [...p.axes]; partie.repos[p.index] = r; }
-  return r;
-}
-
 export function valeurEntree(p, etiquette) {
   if (typeof etiquette !== "string" || !etiquette) return 0;
   if (etiquette.includes(":")) {
@@ -28,7 +21,7 @@ export function valeurEntree(p, etiquette) {
     if (i < 0 && nom.startsWith("EXTRA_STICK_")) i = parseInt(nom.slice(12), 10);
     const axe = p.axes[i];
     if (i < 0 || axe === undefined) return 0;
-    const ecart = (axe - (repos(p)[i] || 0)) * (signe === "-1" ? -1 : 1);
+    const ecart = partie.calibrage.ecart(p, i) * (signe === "-1" ? -1 : 1);
     return ecart > 0.35 ? Math.min(ecart, 1) : 0;
   }
   let i = BOUTONS_PAD.indexOf(etiquette);
@@ -55,7 +48,7 @@ export function relacherTout() {
 export function pontManettes(pads) {
   const gm = gestionnaire();
   if (!gm || typeof gm.simulateInput !== "function") return;
-  if (!pads.length) { relacherTout(); partie.repos = {}; return; }
+  if (!pads.length) { relacherTout(); partie.calibrage.vider(); return; }
   const enPause = partie.menuOuvert;
   for (let joueur = 0; joueur < 4; joueur++) {
     const p = padDuJoueur(pads, joueur);
@@ -84,10 +77,4 @@ export function padDuJoueur(pads, joueur) {
   if (voulu) return pads.find((p) => `${p.id}_${p.index}` === voulu) || null;
   if ((partie.manettesJoueurs || []).some(Boolean)) return null;
   return pads[joueur] || null;
-}
-
-// Front montant : l'action part une fois par appui, pas à chaque image.
-export function front(cle, actif, action) {
-  if (actif && !partie.boutons.has(cle)) { partie.boutons.add(cle); action(); }
-  if (!actif) partie.boutons.delete(cle);
 }

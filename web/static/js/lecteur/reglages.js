@@ -35,7 +35,7 @@ export async function rechargerReglages() {
     const e = emu();
     e.controls = clavierSeul(partie.controles);
     if (typeof e.setupKeys === "function") e.setupKeys();
-    partie.repos = {};
+    partie.calibrage.vider();
     relacherTout();
     message("Réglages appliqués");
   } catch (err) { message(`Réglages non appliqués : ${err.message}`, true); }

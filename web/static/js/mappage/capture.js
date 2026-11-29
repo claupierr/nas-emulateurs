@@ -67,7 +67,7 @@ export function affecter(valeur) {
   // Le bouton est encore enfoncé : on bloque brièvement la navigation à la
   // manette, sinon Start (bouton 9 = « valider ») relancerait aussitôt la capture.
   pad.verrou = performance.now() + 500;
-  pad.boutons.clear();
+  pad.fronts.vider();
   marquerModifie();
   // Enchaînement : la case suivante de la colonne se met à l'écoute.
   if (suivante && suivante.isConnected) {

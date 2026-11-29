@@ -10,6 +10,7 @@ import { message } from "../commun/messages.js";
 import { IMAGES, RACCOURCIS, ROLES } from "../consoles/roles.js";
 import { controlesParDefaut } from "../consoles/touches.js";
 import { confirmer } from "../fenetres/confirmation.js";
+import { ouvrirFenetre, retirerFenetre } from "../fenetres/pile.js";
 import { focusPremier } from "../navigation/focus.js";
 import { annulerEcoute, ecouter, libelle, marquerModifie } from "./capture.js";
 
@@ -191,17 +192,11 @@ export async function ouvrirMappage(cid) {
     const fermer = () => {
       annulerEcoute(false);       // sinon le clavier resterait capturé en jeu
       boite.hidden = true;
-      document.removeEventListener("keydown", surTouche, true);
-      etat.fermerMappage = null;
+      retirerFenetre(boite);
       resoudre();
     };
-    const surTouche = (ev) => {
-      if (ev.key === "Escape" && !etat.capture) {
-        ev.stopPropagation(); ev.preventDefault(); fermer();
-      }
-    };
-    document.addEventListener("keydown", surTouche, true);
+    // Case à l'écoute : Échap arrête l'écoute (navigation/clavier.js), il ne ferme pas la fenêtre.
+    ouvrirFenetre(boite, fermer, () => !etat.capture);
     $("#mappage-fermer").onclick = fermer;
-    etat.fermerMappage = fermer;
   });
 }

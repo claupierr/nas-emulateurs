@@ -9,12 +9,11 @@
  * Ce fichier ne sert qu'au diagnostic : il n'est chargé par aucune page.
  * ------------------------------------------------------------------------- */
 
+import { emu, gestionnaire as gm, ui } from "./lecteur/emulatorjs.js";   // les mêmes accès que la page
+
 const DIAG = (() => {
   "use strict";
 
-  const emu = () => window.EJS_emulator;
-  const gm = () => window.EJS_emulator && window.EJS_emulator.gameManager;
-  const ui = () => (window.EJS_emulator ? (window.EJS_emulator.frontend || window.EJS_emulator) : null);
   const journal = [];
   let espionPose = false, brutInput = null, brutKey = null;
 

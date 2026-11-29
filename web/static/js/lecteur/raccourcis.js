@@ -2,14 +2,14 @@
  * manette (affectés au mappage, sinon Select + L1 / R1 / Start) ; crochet de la boucle des manettes.
  * Module de la page (static/js/lecteur/raccourcis.js). */
 
-import { $ } from "../commun/dom.js";
 import { etat } from "../commun/etat.js";
 import { message } from "../commun/messages.js";
 import { nomTouche } from "../consoles/touches.js";
+import { fenetreOuverte } from "../fenetres/pile.js";
 import { emu, mettreEnPause, reprendre } from "./emulatorjs.js";
 import { charger, sauver } from "./etats.js";
 import { partie } from "./partie.js";
-import { front, padDuJoueur, pontManettes, valeurEntree } from "./pont-manettes.js";
+import { padDuJoueur, pontManettes, valeurEntree } from "./pont-manettes.js";
 import { basculerMenu } from "./surimpression.js";
 
 // Raccourcis manette : les boutons affectés dans le menu de la console (une
@@ -30,7 +30,7 @@ export function surPad(pads) {
       const etiquette = (r[nom] || {}).value2;
       if (!etiquette) continue;
       affecte = true;
-      front(`${p.index}-${nom}`, valeurEntree(p, etiquette) > 0, actions[nom]);
+      partie.fronts.front(`${p.index}-${nom}`, valeurEntree(p, etiquette) > 0, actions[nom]);
     }
   }
   if (affecte) return;
@@ -38,19 +38,18 @@ export function surPad(pads) {
   const m = partie.reglages.manette;
   for (const p of pads) {
     if (!p.buttons[m.modificateur]?.pressed) continue;
-    front(`${p.index}-sauver`, p.buttons[m.sauver]?.pressed, actions.sauver);
-    front(`${p.index}-charger`, p.buttons[m.charger]?.pressed, actions.charger);
-    front(`${p.index}-menu`, p.buttons[m.menu]?.pressed, actions.menu);
+    partie.fronts.front(`${p.index}-sauver`, p.buttons[m.sauver]?.pressed, actions.sauver);
+    partie.fronts.front(`${p.index}-charger`, p.buttons[m.charger]?.pressed, actions.charger);
+    partie.fronts.front(`${p.index}-menu`, p.buttons[m.menu]?.pressed, actions.menu);
     return;
   }
-  partie.boutons.clear();
+  partie.fronts.vider();
 }
 
 export function initRaccourcis() {
   document.addEventListener("keydown", (ev) => {
-    if (!etat.enJeu || !$("#dialogue").hidden) return;
-    if (!$("#mappage").hidden || !$("#confirmation").hidden) return;   // ces fenêtres gèrent Échap
-    if (!$("#triche").hidden) return;     // saisie d'un code : P ou F2 ne sont pas des raccourcis
+    // Fenêtre ouverte : elle gère Échap (fenetres/pile.js), et dans la saisie d'un code P ou F2 ne sont pas des raccourcis.
+    if (!etat.enJeu || fenetreOuverte()) return;
     const r = partie.raccourcis || {};
     const nom = nomTouche(ev.keyCode);
     if (ev.key === "Escape" || (r.menu && nom && nom === r.menu.value)) {

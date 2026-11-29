@@ -5,6 +5,7 @@ import { $, vue } from "../commun/dom.js";
 import { etat } from "../commun/etat.js";
 import { dessinerJeux } from "../bibliotheque/console.js";
 import { TOUCHES } from "../consoles/touches.js";
+import { fenetreOuverte } from "../fenetres/pile.js";
 import { affecter, annulerEcoute } from "../mappage/capture.js";
 import { deplacer, focusPremier } from "./focus.js";
 import { retourArriere } from "./retour.js";
@@ -38,7 +39,7 @@ export function initClavier() {
     }
     // Pendant une partie, le clavier appartient au jeu : la navigation ne reprend
     // que si la surimpression est ouverte avec mise en pause.
-    if (etat.enJeu && $("#mappage").hidden && $("#surimpression").hidden) return;
+    if (etat.enJeu && !fenetreOuverte() && $("#surimpression").hidden) return;
 
     switch (ev.key) {
       case "ArrowLeft": ev.preventDefault(); deplacer(-1, 0); break;

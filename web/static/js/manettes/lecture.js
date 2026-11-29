@@ -1,12 +1,41 @@
-/* Lecture des manettes : appui, zone morte, position de repos des axes, état de la
- * navigation (verrou, boutons tenus).
+/* Lecture des manettes, écrite une fois pour les menus et pour le jeu : appui, zone morte, calibrage du repos des
+ * axes (Calibrage), front montant (Fronts) ; état de la navigation dans les menus (pad).
  * Module de la page (static/js/manettes/lecture.js). */
 
 import { etat } from "../commun/etat.js";
 
+// Beaucoup de manettes ne renvoient pas exactement 0 au repos, et certains
+// adaptateurs déclarent une croix sur les axes. On mémorise la position de
+// repos à la première lecture et on ne compte que l'écart par rapport à elle.
+// Une instance pour les menus (pad), une pour le jeu (lecteur/partie.js) : elles
+// sont remises à zéro à des moments différents.
+export class Calibrage {
+  constructor() { this.repos = new Map(); }
+
+  ecart(p, i) {
+    let repos = this.repos.get(p.index);
+    if (!repos) { repos = [...p.axes]; this.repos.set(p.index, repos); }
+    return (p.axes[i] || 0) - (repos[i] || 0);
+  }
+
+  vider() { this.repos.clear(); }
+}
+
+// Front montant : l'action part une fois par appui, pas à chaque image.
+export class Fronts {
+  constructor() { this.tenus = new Set(); }
+
+  front(cle, actif, action) {
+    if (actif && !this.tenus.has(cle)) { this.tenus.add(cle); action(); }
+    if (!actif) this.tenus.delete(cle);
+  }
+
+  vider() { this.tenus.clear(); }
+}
+
 export const pad = {
   dernierMouvement: 0, repete: false, repetitions: 0, verrou: 0,
-  boutons: new Set(), repos: new Map(), anim: null,
+  fronts: new Fronts(), calibrage: new Calibrage(), anim: null,
 };
 
 export const ZONE_MORTE = 0.6;
@@ -21,16 +50,7 @@ export function padsConnus() {
   return etat.manettes.map((m) => tous[m.index]).filter(Boolean);
 }
 
-// Beaucoup de manettes ne renvoient pas exactement 0 au repos, et certains
-// adaptateurs déclarent une croix sur les axes. On mémorise la position de
-// repos à la première lecture et on ne compte que l'écart par rapport à elle.
+// Écart au repos du premier stick (ou de la croix déclarée en axes), pour la navigation dans les menus.
 export function axes(p) {
-  let repos = pad.repos.get(p.index);
-  if (!repos) { repos = [p.axes[0] || 0, p.axes[1] || 0]; pad.repos.set(p.index, repos); }
-  return [(p.axes[0] || 0) - repos[0], (p.axes[1] || 0) - repos[1]];
-}
-
-export function appuiUnique(nom, actif, action) {
-  if (actif && !pad.boutons.has(nom)) { pad.boutons.add(nom); action(); }
-  if (!actif) pad.boutons.delete(nom);
+  return [pad.calibrage.ecart(p, 0), pad.calibrage.ecart(p, 1)];
 }

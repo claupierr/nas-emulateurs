@@ -3,12 +3,12 @@
 
 import { api } from "../commun/api.js";
 import { $, h } from "../commun/dom.js";
-import { etat } from "../commun/etat.js";
 import { formatDate } from "../commun/format.js";
 import { message } from "../commun/messages.js";
 import { SVG_POUBELLE } from "../consoles/dessins.js";
 import { focusPremier } from "../navigation/focus.js";
 import { confirmer } from "./confirmation.js";
+import { ouvrirFenetre, retirerFenetre } from "./pile.js";
 
 export function ouvrirSlots({ titre, aide, slots, autoriserVide, effacable, coeur, bloquer }) {
   return new Promise((resoudre) => {
@@ -21,7 +21,7 @@ export function ouvrirSlots({ titre, aide, slots, autoriserVide, effacable, coeu
 
     function fermer(valeur) {
       boite.hidden = true;
-      document.removeEventListener("keydown", surEchap, true);
+      retirerFenetre(boite);
       resoudre(valeur);
     }
     function choisir(n) { fermer(n); }
@@ -51,15 +51,10 @@ export function ouvrirSlots({ titre, aide, slots, autoriserVide, effacable, coeu
         message(`Emplacement ${n} effacé`);
       } catch (e) { message(`Effacement impossible : ${e.message}`, true); }
     }
-    function surEchap(ev) {
-      // Confirmation de suppression ouverte par-dessus : Échap ne ferme qu'elle.
-      if (!$("#confirmation").hidden) return;
-      if (ev.key === "Escape") { ev.stopPropagation(); ev.preventDefault(); fermer(null); }
-    }
-    document.addEventListener("keydown", surEchap, true);
+    // Confirmation de suppression ouverte par-dessus : la pile ne lui adresse Échap qu'à elle.
+    ouvrirFenetre(boite, () => fermer(null));
     $("#dialogue-annuler").onclick = () => fermer(null);
     boite.onclick = (ev) => { if (ev.target === boite) fermer(null); };
-    etat.fermerDialogue = () => fermer(null);
   });
 }
 

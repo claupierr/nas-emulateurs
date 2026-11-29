@@ -212,12 +212,17 @@ lecteur/   demarrage · actions · raccourcis · triche · surimpression · regl
            clavier · etats · voile · infos · pont-manettes · emulatorjs · partie
 mappage/   tableau · capture        fenetres/  emplacements · confirmation
 manettes/lecture · navigation/focus · consoles/ (touches, roles, dessins, coeurs) · commun/ (dom, api, messages, format,
-           barre, etat)
+           barre, etat) · fenetres/pile (sans dépendance)
 ```
 Seule remontée : `crochets.rafraichirManettes` (`commun/etat.js`), posé par `manettes/boucle.js` pour le bouton du mappage.
+**Fenêtres** (choix d'emplacement, confirmation, mappage en jeu, codes de triche) : `fenetres/pile.js` les empile, la
+plus récente au sommet ; Échap, le bouton B et la navigation ne s'adressent qu'à elle (une seule écoute d'Échap, posée
+en dernier par `main.js`, après les raccourcis du jeu). Nouvelle fenêtre : `ouvrirFenetre(el, fermer)` à l'ouverture,
+`retirerFenetre(el)` à la fermeture. **Manettes** : lecture écrite une fois dans `manettes/lecture.js` (`Calibrage` du
+repos des axes, `Fronts` montants), une instance pour les menus et une pour le jeu.
 État partagé : `commun/etat.js` (page) et `lecteur/partie.js` (partie en cours). Les `EJS_*` d'EmulatorJS restent des
 globales, posées par `lecteur/demarrage.js` seulement. Le diagnostic lit `window.EMU_DIAG` (état, contrôles), seul objet
-exposé. ⚠️ Seul `main.js` porte `?v=` : `/static/js/` est servi en `Cache-Control: no-cache` (`emu/statiques.py`,
+exposé, et importe les accès à EmulatorJS de `lecteur/emulatorjs.js`. ⚠️ Seul `main.js` porte `?v=` : `/static/js/` est servi en `Cache-Control: no-cache` (`emu/statiques.py`,
 304 si inchangé), sinon un module resté en cache survivrait à une mise à jour. Où mettre du code nouveau : dans le module
 de son rôle ; un écouteur posé au chargement va dans la fonction `init…()` de son module, appelée par `main.js`.
 

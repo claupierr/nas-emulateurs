@@ -2,14 +2,12 @@
  * Module de la page (static/js/navigation/focus.js). */
 
 import { $ } from "../commun/dom.js";
+import { fenetreDuDessus } from "../fenetres/pile.js";
 
 function elementsNav(racine) {
   const base = racine
-    || (!$("#mappage").hidden ? $("#mappage")
-    : (!$("#confirmation").hidden ? $("#confirmation")
-    : (!$("#triche").hidden ? $("#triche")
-    : (!$("#dialogue").hidden ? $("#dialogue")
-    : (!$("#surimpression").hidden ? $("#surimpression") : document)))));
+    || fenetreDuDessus()?.el
+    || (!$("#surimpression").hidden ? $("#surimpression") : document);
   return [...base.querySelectorAll(".nav")].filter((el) =>
     !el.hidden && !el.disabled && el.offsetParent !== null);
 }

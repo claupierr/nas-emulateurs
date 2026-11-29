@@ -2,8 +2,8 @@
  * Module de la page (static/js/fenetres/confirmation.js). */
 
 import { $ } from "../commun/dom.js";
-import { etat } from "../commun/etat.js";
 import { focusPremier } from "../navigation/focus.js";
+import { ouvrirFenetre, retirerFenetre } from "./pile.js";
 
 // Le focus revient à l'élément qui l'avait à l'ouverture (bouton qui a
 // demandé la confirmation) ; l'appelant peut le déplacer ensuite.
@@ -18,20 +18,15 @@ export function confirmer({ titre, texte, valider }) {
     focusPremier(boite);
     const fermer = (v) => {
       boite.hidden = true;
-      document.removeEventListener("keydown", surTouche, true);
-      etat.fermerConfirmation = null;
+      retirerFenetre(boite);
       if (avant && avant.isConnected && typeof avant.focus === "function") {
         avant.focus({ preventScroll: true });
       }
       resoudre(v);
     };
-    const surTouche = (ev) => {
-      if (ev.key === "Escape") { ev.stopPropagation(); ev.preventDefault(); fermer(false); }
-    };
-    document.addEventListener("keydown", surTouche, true);
+    ouvrirFenetre(boite, () => fermer(false));
     $("#confirmation-oui").onclick = () => fermer(true);
     $("#confirmation-non").onclick = () => fermer(false);
     boite.onclick = (ev) => { if (ev.target === boite) fermer(false); };
-    etat.fermerConfirmation = () => fermer(false);
   });
 }
