@@ -11,8 +11,6 @@ import { ouvrirFenetre, retirerFenetre } from "../fenetres/pile.js";
 import { gestionnaire } from "./emulatorjs.js";
 import { partie } from "./partie.js";
 
-const MAX_CODES = 100;      // même limite que le serveur (MAX_CODES de app.py)
-
 // Le cœur ne sait pas désactiver un code : fceumm, par exemple, ignore
 // l'argument « enabled » de retro_cheat_set. On vide donc toute la liste du
 // cœur, puis on y remet les seuls codes actifs, avec des index consécutifs.
@@ -53,17 +51,6 @@ async function enregistrerCodes() {
     return false;
   }
 }
-
-// Formats acceptés, selon la console (le cœur refuse sans message un code
-// qu'il ne sait pas lire).
-const FORMATS_CODES = {
-  nes: "Game Genie (SXIOPO, 6 ou 8 lettres) ou adresse brute (0079:05)",
-  snes: "Game Genie (DD62-6DAD) ou Pro Action Replay (7E0DBF09)",
-  gb: "Game Genie (00A-17B-C49) ou GameShark (01FFC6C2)",
-  megadrive: "Game Genie (ATDT-EA6J) ou Pro Action Replay",
-  n64: "GameShark (8033B174 0005)",
-  neogeo: "les cœurs arcade gèrent mal les codes saisis à la main",
-};
 
 function dessinerCodes(focusSur) {
   const liste = $("#codes-liste");
@@ -117,7 +104,7 @@ async function ajouterCode() {
   // par code, ou des « + », pour plusieurs codes formant un même effet.
   const code = $("#code-code").value.trim().toUpperCase().replace(/\s*[\r\n]+\s*/g, "+");
   if (!code) { message("Saisissez un code", true); $("#code-code").focus(); return; }
-  if (partie.codes.length >= MAX_CODES) { message(`${MAX_CODES} codes au plus par jeu`, true); return; }
+  if (partie.codes.length >= partie.maxCodes) { message(`${partie.maxCodes} codes au plus par jeu`, true); return; }
   partie.codes.push({ nom: nom || code, code, actif: true });
   appliquerCodes();
   majBoutonCodes();
@@ -130,7 +117,7 @@ async function ajouterCode() {
 
 function ouvrirCodes() {
   const boite = $("#triche");
-  const format = FORMATS_CODES[partie.cid];
+  const format = partie.console.formats_codes;   // catalogue du serveur, par l'API
   $("#triche-aide").textContent = `Propres à ce jeu et conservés sur le serveur. `
     + (format ? `Formats : ${format}. ` : "")
     + "Plusieurs codes pour un même effet : les séparer par +. Un code désactivé cesse "

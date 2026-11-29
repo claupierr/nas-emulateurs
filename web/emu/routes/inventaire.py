@@ -6,7 +6,7 @@ from fastapi.responses import Response
 
 from ..catalogue import CONSOLES
 from ..codes import lire_codes
-from ..config import ROMS
+from ..config import MAX_CODES, ROMS
 from ..controles import console_ou_404
 from ..inventaire import decrire_console, fichier_bios, jeu_ou_404, lister_jeux
 from ..reglages import lire_config, lire_reglages
@@ -55,4 +55,5 @@ def api_jeu(cid: str, jid: str):
         "config": config,
         "codes": lire_codes(cid, jid),
         "reglages": lire_reglages(),
+        "limites": {"codes": MAX_CODES},     # la page refuse d'elle-même un code de trop
     }

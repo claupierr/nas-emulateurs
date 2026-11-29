@@ -360,6 +360,27 @@ class PageEtRoutes(unittest.TestCase):
         self.assertIn("<!DOCTYPE html>", client.get("/docs").text)     # docs_url=None : la page
 
 
+class Catalogue(unittest.TestCase):
+    """Le catalogue (emu/catalogue.py) est la seule description des consoles : la page la reçoit par l'API."""
+
+    def test_chaque_console_complete(self):
+        from emu.catalogue import CONSOLES
+        for c in CONSOLES:
+            with self.subTest(console=c["id"]):
+                index = [i for i, _ in c["roles"]]
+                self.assertEqual(len(index), len(set(index)), "entrée affectée deux fois")
+                self.assertTrue(all(0 <= i < 24 for i in index), "entrées EmulatorJS de 0 à 23")
+                self.assertTrue((RACINE / "web" / "static" / "img" / c["manette"]).is_file())
+                self.assertTrue(c["formats_codes"])
+
+    def test_servi_par_l_api(self):
+        for c in client.get("/api/consoles").json()["consoles"]:
+            with self.subTest(console=c["id"]):
+                self.assertTrue(c["roles"] and c["manette"] and c["formats_codes"])
+        jeu = client.get("/api/consoles/nes/jeux").json()["jeux"][0]["id"]
+        self.assertEqual(client.get(f"/api/jeux/nes/{jeu}").json()["limites"], {"codes": config.MAX_CODES})
+
+
 class ModulesDeLaPage(unittest.TestCase):
     """Test statique des modules ES de la page, sans navigateur : chaque import désigne un fichier existant et des
     noms que ce fichier exporte ; chaque module est atteint depuis main.js (aucun orphelin)."""

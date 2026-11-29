@@ -188,7 +188,7 @@ nouveaux cœurs : faire une sauvegarde en jeu avant de changer.
 
 Modifier : copie datée (dans le scratchpad, jamais dans le projet), `diff`, `py_compile`, tests, `sha256sum`.
 
-**Tests** (`tests/test_serveur.py`, 37 tests, dossier temporaire : ni ROM ni `saves/` touchés ; plus un test statique
+**Tests** (`tests/test_serveur.py`, 39 tests, dossier temporaire : ni ROM ni `saves/` touchés ; plus un test statique
 des modules de la page : chaque import désigne un fichier et des noms exportés, aucun module orphelin) :
 ```bash
 cd /srv/data/server/emulateurs
@@ -211,7 +211,7 @@ navigation/retour · bibliotheque/console · bibliotheque/accueil
 lecteur/   demarrage · actions · raccourcis · triche · surimpression · reglages · lissage · barre-ejs · plein-ecran ·
            clavier · etats · voile · infos · pont-manettes · emulatorjs · partie
 mappage/   tableau · capture        fenetres/  emplacements · confirmation
-manettes/lecture · navigation/focus · consoles/ (touches, roles, dessins, coeurs) · commun/ (dom, api, messages, format,
+manettes/lecture · navigation/focus · consoles/ (touches, dessins, coeurs) · commun/ (dom, api, messages, format,
            barre, etat) · fenetres/pile (sans dépendance)
 ```
 Seule remontée : `crochets.rafraichirManettes` (`commun/etat.js`), posé par `manettes/boucle.js` pour le bouton du mappage.
@@ -225,6 +225,12 @@ globales, posées par `lecteur/demarrage.js` seulement. Le diagnostic lit `windo
 exposé, et importe les accès à EmulatorJS de `lecteur/emulatorjs.js`. ⚠️ Seul `main.js` porte `?v=` : `/static/js/` est servi en `Cache-Control: no-cache` (`emu/statiques.py`,
 304 si inchangé), sinon un module resté en cache survivrait à une mise à jour. Où mettre du code nouveau : dans le module
 de son rôle ; un écouteur posé au chargement va dans la fonction `init…()` de son module, appelée par `main.js`.
+
+**Ajouter une console** : une entrée dans `web/emu/catalogue.py`, **seule description des consoles** (nom, couleur, cœurs,
+extensions, reconnaissance des dossiers, BIOS, rôles des boutons du mappage, illustration de la manette, formats de codes
+de triche) ; la page la reçoit par l'API (`decrire_console`). En plus : l'illustration dans `web/static/img/` et le dessin
+de la vignette dans `web/static/js/consoles/dessins.js`. Le test `Catalogue` vérifie chaque entrée (rôles de 0 à 23 sans
+doublon, illustration présente). La limite des codes de triche (`MAX_CODES`) est servie par `/api/jeux` (`limites`).
 
 Ajouter une route : dans le module de `emu/routes/` de sa fonction ; **`/{nom}` (BIOS à la racine) reste incluse
 en dernier** dans `app.py`, sinon elle capture la page et `/static`. Statiques versionnés (`?v=<date>`, modules revalidés) : un

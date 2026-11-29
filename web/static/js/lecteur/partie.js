@@ -7,6 +7,8 @@ export const NB_ENTREES = 24;      // entrées 0 à 23 d'EmulatorJS (boutons, cr
 
 export const partie = {
   cid: null, jid: null, titre: "", slot: 1,
+  console: null,        // description de la console (API : nom, rôles, formats de codes…)
+  maxCodes: 0,          // codes de triche au plus par jeu (limite du serveur, par l'API)
   demarre: false, menuOuvert: false,
   reglages: null, raccourcis: {}, controles: null, manettesJoueurs: [], core: "",
   sourisX: null, sourisY: null, course: 0,  // déplacement cumulé de la souris

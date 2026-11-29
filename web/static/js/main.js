@@ -6,7 +6,7 @@
  *   lecteur/  demarrage · actions · raccourcis · triche · surimpression · reglages · lissage · barre-ejs ·
  *             plein-ecran · clavier · etats · voile · infos · pont-manettes · emulatorjs · partie
  *   mappage/  tableau · capture          fenetres/  emplacements · confirmation
- *   manettes/lecture · navigation/focus · consoles/ (touches, roles, dessins, coeurs) · commun/
+ *   manettes/lecture · navigation/focus · consoles/ (touches, dessins, coeurs) · commun/
  * Seule remontée : crochets.rafraichirManettes (commun/etat.js), posé par manettes/boucle.js.
  * fenetres/pile.js (fenêtres ouvertes, la plus récente au sommet) est sans dépendance : tout module peut l'importer.
  *

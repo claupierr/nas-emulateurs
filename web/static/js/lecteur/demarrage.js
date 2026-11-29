@@ -32,6 +32,7 @@ export async function lancer({ donnees, slot, charger: aCharger, coeur }) {
   // comme un geste.
   entrerPleinEcran();
   partie.cid = c.id; partie.jid = jeu.id; partie.titre = jeu.titre; partie.slot = slot;
+  partie.console = c; partie.maxCodes = donnees.limites.codes;
   partie.reglages = donnees.reglages;
   partie.core = core;
   partie.codes = Array.isArray(donnees.codes) ? donnees.codes : [];

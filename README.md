@@ -34,7 +34,7 @@ browser ──► FastAPI (web/app.py) ──► ROM folders (read-only)
 | `tests/` | server tests and a static check of the page modules' imports (`python -m unittest discover -s tests`, ≈ 4 s), run in a temporary folder; `EMULATEURS_TESTS_RAPIDES=1` skips the slow ones (96 MB body) during development, the full suite is due before each commit |
 | `web/index.html` | single-page front end |
 | `web/static/js/main.js` | page entry point (ES module): initialises each part in a fixed order |
-| `web/static/js/*/` | ES modules by role: `commun/` (DOM, API, messages, shared state), `consoles/` (key names, roles, drawings), `navigation/`, `fenetres/` (confirmation, save slots), `mappage/` (controller mapping), `manettes/` (gamepad detection and loop), `bibliotheque/` (home, console page, routing), `lecteur/` (game player: EmulatorJS setup, overlay menu, save states, gamepad bridge, shortcuts, cheats) |
+| `web/static/js/*/` | ES modules by role: `commun/` (DOM, API, messages, shared state), `consoles/` (key names, drawings; the console catalogue itself — names, cores, button roles, controller pictures, cheat formats — lives in `web/emu/catalogue.py` and reaches the page through the API), `navigation/`, `fenetres/` (confirmation, save slots), `mappage/` (controller mapping), `manettes/` (gamepad detection and loop), `bibliotheque/` (home, console page, routing), `lecteur/` (game player: EmulatorJS setup, overlay menu, save states, gamepad bridge, shortcuts, cheats) |
 | `web/static/js/diag.js` | browser-console diagnostic toolbox, loaded on demand (reads `window.EMU_DIAG`) |
 | `web/static/css/app.css` | styles (Material-inspired dark theme) |
 | `web/static/img/` | controller illustrations shown on the mapping page |

@@ -7,7 +7,6 @@ import { majAide, majBarre } from "../commun/barre.js";
 import { $, h, vue } from "../commun/dom.js";
 import { crochets, etat, manettesAuto } from "../commun/etat.js";
 import { message } from "../commun/messages.js";
-import { IMAGES, RACCOURCIS, ROLES } from "../consoles/roles.js";
 import { controlesParDefaut } from "../consoles/touches.js";
 import { confirmer } from "../fenetres/confirmation.js";
 import { ouvrirFenetre, retirerFenetre } from "../fenetres/pile.js";
@@ -28,6 +27,10 @@ function chargerReglages(config) {
   etat.raccourcis = config.raccourcis || {};
   etat.modifie = false;
 }
+
+// Deux entrées en bas du tableau, communes aux quatre joueurs et à toutes les consoles (le menu reste
+// sur Échap, sur la combinaison manette de repli, ou sur la souris).
+const RACCOURCIS = [["sauver", "Sauvegarde rapide"], ["charger", "Chargement rapide"]];
 
 export async function pageMappage(cid) {
   const donnees = await api("/api/consoles");
@@ -50,7 +53,8 @@ export function dessinerMappage(cid, joueur, cible) {
   const zone = cible || vue;
   etat.mapJoueur = joueur;
   const q = (sel) => zone.querySelector(sel);
-  const roles = ROLES[cid] || ROLES.nes;
+  // Rôles des boutons et illustration de la manette : catalogue du serveur (emu/catalogue.py), par l'API.
+  const roles = etat.console.roles;
   zone.innerHTML = `
       <div class="entete-console">
         <label class="choix-pad">Manette du joueur ${joueur + 1} :
@@ -81,8 +85,8 @@ export function dessinerMappage(cid, joueur, cible) {
         </div>`).join("")}
       </div>
       </div>
-      ${IMAGES[cid] ? `<div class="map-droite">
-      <img src="/static/img/${IMAGES[cid]}" alt="Manette ${h(etat.console ? etat.console.nom : "")}"
+      ${etat.console.manette ? `<div class="map-droite">
+      <img src="/static/img/${etat.console.manette}" alt="Manette ${h(etat.console.nom)}"
            onerror="this.closest('.map-droite').remove()">
     </div>` : ""}
       </div>
@@ -182,7 +186,9 @@ function celluleHtml(joueur, index, colonne) {
 
 // Mappage ouvert par-dessus une partie mise en pause. Renvoie une promesse
 // résolue à la fermeture, pour que le lecteur recharge les réglages.
-export async function ouvrirMappage(cid) {
+export async function ouvrirMappage(console) {
+  const cid = console.id;
+  etat.console = console;
   chargerReglages(await api(`/api/config/${cid}`));
   const boite = $("#mappage");
   dessinerMappage(cid, 0, $("#mappage-contenu"));

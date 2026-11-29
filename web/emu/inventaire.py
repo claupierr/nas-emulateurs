@@ -180,7 +180,8 @@ def decrire_console(c: dict, config: dict | None = None) -> dict:
     choisi et la liste des variantes en plus."""
     d = dossiers_roms().get(c["id"])
     sortie = {"id": c["id"], "nom": c["nom"], "constructeur": c["constructeur"],
-              "couleur": c["couleur"], "dossier": d.name if d else None}
+              "couleur": c["couleur"], "dossier": d.name if d else None,
+              "roles": c["roles"], "manette": c["manette"], "formats_codes": c["formats_codes"]}
     if config is not None:
         sortie.update(core=config["core"] or c["core"], core_origine=c["core"],
                       coeurs=c.get("coeurs", []))

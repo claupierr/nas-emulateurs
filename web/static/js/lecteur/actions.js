@@ -49,7 +49,7 @@ export function initActions() {
   });
 
   $("#btn-mappage").addEventListener("click", async () => {
-    await ouvrirMappage(partie.cid);
+    await ouvrirMappage(partie.console);
     await rechargerReglages();
     focusPremier($("#surimpression"));
   });
