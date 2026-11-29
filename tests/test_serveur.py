@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -330,7 +331,15 @@ class PageEtRoutes(unittest.TestCase):
         r = client.get("/")
         self.assertEqual(r.headers["cache-control"], "no-store")
         self.assertNotIn("{{V}}", r.text)
-        self.assertIn('/static/js/app.js?v=', r.text)
+        self.assertIn('<script type="module" src="/static/js/main.js?v=', r.text)
+
+    def test_modules_js_revalides(self):
+        # Les modules importés par main.js n'ont pas de ?v= : revalidés à chaque chargement (304 s'ils n'ont pas changé)
+        r = client.get("/static/js/lecteur/demarrage.js")
+        self.assertEqual((r.status_code, r.headers["cache-control"]), (200, "no-cache"))
+        self.assertEqual(client.get("/static/js/lecteur/demarrage.js",
+                                    headers={"If-None-Match": r.headers["etag"]}).status_code, 304)
+        self.assertNotIn("cache-control", client.get("/static/css/app.css").headers)
 
     def test_url_inconnue_donne_la_page(self):
         self.assertIn("<!DOCTYPE html>", client.get("/c/nes/quelque/chose").text)
@@ -349,6 +358,37 @@ class PageEtRoutes(unittest.TestCase):
 
     def test_documentation_fastapi_fermee(self):
         self.assertIn("<!DOCTYPE html>", client.get("/docs").text)     # docs_url=None : la page
+
+
+class ModulesDeLaPage(unittest.TestCase):
+    """Test statique des modules ES de la page, sans navigateur : chaque import désigne un fichier existant et des
+    noms que ce fichier exporte ; chaque module est atteint depuis main.js (aucun orphelin)."""
+    JS = RACINE / "web" / "static" / "js"
+    IMPORT = re.compile(r'^import \{([^}]*)\} from "(\.{1,2}/[^"]+)";', re.M)
+    EXPORT = re.compile(r"^export (?:async )?(?:function|const|let|class) ([\w$]+)", re.M)
+
+    def test_imports_resolus(self):
+        for module in sorted(self.JS.rglob("*.js")):
+            texte = module.read_text(encoding="utf-8")
+            for noms, chemin in self.IMPORT.findall(texte):
+                cible = (module.parent / chemin).resolve()
+                with self.subTest(module=module.relative_to(self.JS).as_posix(), cible=chemin):
+                    self.assertTrue(cible.is_file(), "fichier importé absent")
+                    exportes = set(self.EXPORT.findall(cible.read_text(encoding="utf-8")))
+                    manquants = {n.strip() for n in noms.split(",") if n.strip()} - exportes
+                    self.assertFalse(manquants, f"non exportés par {chemin}")
+
+    def test_aucun_module_orphelin(self):
+        atteints, a_voir = set(), [self.JS / "main.js"]
+        while a_voir:
+            module = a_voir.pop()
+            if module in atteints:
+                continue
+            atteints.add(module)
+            for _, chemin in self.IMPORT.findall(module.read_text(encoding="utf-8")):
+                a_voir.append((module.parent / chemin).resolve())
+        tous = {m.resolve() for m in self.JS.rglob("*.js")} - {(self.JS / "diag.js").resolve()}
+        self.assertEqual(sorted(m.relative_to(self.JS).as_posix() for m in tous - atteints), [])
 
 
 if __name__ == "__main__":

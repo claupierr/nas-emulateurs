@@ -62,7 +62,7 @@ const DIAG = (() => {
         })(),
         pontJoueur1: (() => {
           const c = {}; try {
-            const m = window.PLAYER && PLAYER.controles ? PLAYER.controles[0] : null;
+            const m = window.EMU_DIAG && EMU_DIAG.controles ? EMU_DIAG.controles[0] : null;
             if (!m) return "non exposé";
             for (const j in NOMS) if (m[j]) c[NOMS[j]] = m[j].value2;
           } catch (x) { return "?"; } return c;
@@ -143,9 +143,9 @@ const DIAG = (() => {
     },
 
     pont(actif) {
-      if (!window.PLAYER) return "lecteur absent";
-      if (actif === false) { DIAG._surPad = EMU.etat.surPad; EMU.etat.surPad = null; return "pont manette coupé"; }
-      if (DIAG._surPad) { EMU.etat.surPad = DIAG._surPad; return "pont manette rétabli"; }
+      if (!window.EMU_DIAG) return "page non chargée";
+      if (actif === false) { DIAG._surPad = EMU_DIAG.etat.surPad; EMU_DIAG.etat.surPad = null; return "pont manette coupé"; }
+      if (DIAG._surPad) { EMU_DIAG.etat.surPad = DIAG._surPad; return "pont manette rétabli"; }
       return "rien à rétablir";
     },
 

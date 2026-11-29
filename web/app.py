@@ -23,10 +23,10 @@ import os
 import sys
 
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 
 from emu.config import BASE
 from emu.routes import codes, etats, fichiers, inventaire, page, reglages
+from emu.statiques import StatiquesRevalides
 
 app = FastAPI(title="Émulateur nas", docs_url=None, redoc_url=None)
 
@@ -38,7 +38,7 @@ app.include_router(fichiers.routeur)          # /api/rom
 app.include_router(etats.routeur)             # /api/etat, /api/image
 app.include_router(codes.routeur)             # /api/codes
 app.include_router(reglages.routeur)          # /api/config, /api/reglages
-app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
+app.mount("/static", StatiquesRevalides(directory=str(BASE / "static")), name="static")   # js/ : no-cache
 app.include_router(page.routeur)              # /
 app.include_router(fichiers.routeur_racine)   # /{nom} : en dernier
 app.add_exception_handler(404, page.page_404)

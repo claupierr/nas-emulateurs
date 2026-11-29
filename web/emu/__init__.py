@@ -10,5 +10,6 @@ Rangement par fonction (EMULATEURS.md, section « Organisation du code ») :
   codes        codes de triche par jeu
   reglages     réglages par console et réglages communs
   info         sortie de « app.py --info »
+  statiques    fichiers statiques, modules JavaScript revalidés (no-cache)
   routes/      routes HTTP minces, incluses dans l'ordre par app.py
 """

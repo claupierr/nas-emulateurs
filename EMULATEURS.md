@@ -2,7 +2,7 @@
 
 > Référence du projet, à la racine de `/srv/data/server/emulateurs/` ; dépôt privé
 > `git@github.com:claupierr/nas-emulateurs.git`. Contexte général : `/srv/data/server/admin/CONTEXTE-SERVEUR-nas.md`.
-> **Le système réel fait foi.** Mise à jour : **27/11/2026**.
+> **Le système réel fait foi.** Mise à jour : **29/11/2026**.
 
 ---
 
@@ -44,8 +44,8 @@ sert les fichiers, garde sauvegardes et réglages. ROM ouvertes **en lecture seu
 │   │                       (consoles) · fichiers · controles · inventaire · sauvegardes · codes · reglages · info
 │   │                       · routes/ (inventaire, fichiers, etats, codes, reglages, page)
 │   ├── index.html          page unique
-│   └── static/  css/app.css · js/app.js (menus, mappage) · js/player.js (EmulatorJS, surimpression,
-│                pont manettes) · js/diag.js (diagnostic, à la demande) · img/ (illustrations des manettes)
+│   └── static/  css/app.css · img/ (illustrations des manettes) · js/ : page en modules ES (section 6,
+│                « Organisation de la page ») · js/diag.js (diagnostic, à la demande)
 ├── saves/<console>/<id jeu>/  slot1-6.state + .png + .json (cœur) · codes.json · jeu.txt
 └── config/  <console>.json (écrit par le site) · reglages.json et dossiers.json (facultatifs, à la main)
 ```
@@ -125,12 +125,12 @@ Rien de ceci n'est documenté en amont.
 - ⚠️ **BIOS arcade** : `EJS_dontExtractBIOS = true` et URL réduite à `neogeo.zip` (route racine) ; sinon FBNeo croit
   l'archive incomplète. `neogeo.zip` = **version FBNeo à 38 fichiers**, sets modernes (`201-p1.p1`…) ; les sets MAME
   0.78 ne vont qu'aux cœurs `mame2003*`.
-- **Manettes** : EmulatorJS n'en lit aucune (`value2` vidé dans `EJS_defaultControls`) ; `player.js` les relaie par
+- **Manettes** : EmulatorJS n'en lit aucune (`value2` vidé dans `EJS_defaultControls`) ; `lecteur/pont-manettes.js` les relaie par
   `gameManager.simulateInput`, avec **calibrage du repos des axes** (périphériques HID dont les axes ne reposent pas
   à zéro). L'ordre des périphériques n'a rien à voir avec les joueurs, d'où le choix par joueur.
 - **Contrôles jamais réécrits après le démarrage** : `setupKeys()` convertit les noms en codes ; les réinjecter dans
   `EJS_ready` remet des chaînes et le clavier ne répond plus.
-- **Clavier** écouté sur le cadre de jeu : relais dans `player.js` quand un bouton du menu a le focus, focus rendu
+- **Clavier** écouté sur le cadre de jeu : relais dans `lecteur/clavier.js` quand un bouton du menu a le focus, focus rendu
   à la fermeture.
 - **Fenêtres d'EmulatorJS** : tant qu'une est ouverte, toutes les entrées sont ignorées (`isPopupOpen`) : refermées
   de force à la reprise.
@@ -147,7 +147,7 @@ Rien de ceci n'est documenté en amont.
   12 px. Son bloc est agrandi par la taille (125 → 150 px, `:has(.ejs_dpad_main)`), ses voisins (L de la SNES) un
   par un. Le stick N64 (nipplejs) supporte le transform.
 - **Forme de l'objet EmulatorJS** : la 4.2.3 porte tout sur l'objet principal, les récentes dans `.frontend` ;
-  `player.js` accepte les deux.
+  `lecteur/emulatorjs.js` accepte les deux.
 - **Codes de triche** : bouton `cheat` masqué ; `gameManager.resetCheat()` puis `setCheat(index, 1, code)`. ⚠️ Le
   cœur **ne sait pas désactiver un code** (fceumm ignore `enabled`) : chaque changement vide la liste et remet les
   seuls actifs, index consécutifs. Un code « RAM » laisse sa dernière valeur. EmulatorJS vide la liste juste avant
@@ -188,7 +188,8 @@ nouveaux cœurs : faire une sauvegarde en jeu avant de changer.
 
 Modifier : copie datée (dans le scratchpad, jamais dans le projet), `diff`, `py_compile`, tests, `sha256sum`.
 
-**Tests** (`tests/test_serveur.py`, 34 tests, dossier temporaire : ni ROM ni `saves/` touchés) :
+**Tests** (`tests/test_serveur.py`, 37 tests, dossier temporaire : ni ROM ni `saves/` touchés ; plus un test statique
+des modules de la page : chaque import désigne un fichier et des noms exportés, aucun module orphelin) :
 ```bash
 cd /srv/data/server/emulateurs
 /opt/miniconda3/bin/python -m unittest discover -s tests -v                            # complète ≈ 4 s, pic ≈ 255 Mo
@@ -198,12 +199,31 @@ La **suite rapide** ignore les tests lents (aujourd'hui le seul corps de 96 Mo, 
 **suite complète reste due avant chaque commit**. Règles (machine peu puissante, contexte section 2) : mesurer la durée
 de chaque test avant de couper ; un test lent se marque `@lent`, il ne se supprime pas ; aucune pause fixe (attendre
 l'élément ou la réponse) ; jamais deux suites lourdes en même temps. La moitié du temps est l'import de FastAPI (≈ 2 s).
-Le banc de page du refactor (Firefox, hors du projet : `/home/pc/Claude/emulateurs-refactor/LISEZMOI.md`) suit les mêmes
-règles : un seul Firefox, un onglet par parcours, ≈ 40-55 s, rapide ≈ 30 s (même variable).
+Le banc de page du refactor (hors du projet : `/home/pc/Claude/bancs/emulateurs-page/LISEZMOI.md`) suit les mêmes règles :
+un seul Firefox, un onglet par parcours, 35 états dont un jeu réellement lancé, ≈ 35-50 s (sans le jeu : même variable).
+
+**Organisation de la page** (`web/static/js/`, modules ES natifs, sans compilation) : `main.js`, point d'entrée, pose
+les écouteurs **dans l'ordre d'origine** (menus, puis lecteur : la navigation au clavier écoute « keydown » avant le
+relais du clavier en jeu, les raccourcis du jeu l'interceptent en capture). Dépendances vers le bas :
+```
+bibliotheque/routage · navigation/clavier · manettes/boucle         page, clavier hors jeu, boucle des manettes
+navigation/retour · bibliotheque/console · bibliotheque/accueil
+lecteur/   demarrage · actions · raccourcis · triche · surimpression · reglages · lissage · barre-ejs · plein-ecran ·
+           clavier · etats · voile · infos · pont-manettes · emulatorjs · partie
+mappage/   tableau · capture        fenetres/  emplacements · confirmation
+manettes/lecture · navigation/focus · consoles/ (touches, roles, dessins, coeurs) · commun/ (dom, api, messages, format,
+           barre, etat)
+```
+Seule remontée : `crochets.rafraichirManettes` (`commun/etat.js`), posé par `manettes/boucle.js` pour le bouton du mappage.
+État partagé : `commun/etat.js` (page) et `lecteur/partie.js` (partie en cours). Les `EJS_*` d'EmulatorJS restent des
+globales, posées par `lecteur/demarrage.js` seulement. Le diagnostic lit `window.EMU_DIAG` (état, contrôles), seul objet
+exposé. ⚠️ Seul `main.js` porte `?v=` : `/static/js/` est servi en `Cache-Control: no-cache` (`emu/statiques.py`,
+304 si inchangé), sinon un module resté en cache survivrait à une mise à jour. Où mettre du code nouveau : dans le module
+de son rôle ; un écouteur posé au chargement va dans la fonction `init…()` de son module, appelée par `main.js`.
 
 Ajouter une route : dans le module de `emu/routes/` de sa fonction ; **`/{nom}` (BIOS à la racine) reste incluse
-en dernier** dans `app.py`, sinon elle capture la page et `/static`. Statiques versionnés (`?v=<date>`) : un rafraîchissement
-suffit ; seuls `app.py` et `emu/` demandent `sudo systemctl restart emulateurs-web`. Un jeu déposé par Samba apparaît en 45 s.
+en dernier** dans `app.py`, sinon elle capture la page et `/static`. Statiques versionnés (`?v=<date>`, modules revalidés) : un
+rafraîchissement suffit ; seuls `app.py` et `emu/` demandent `sudo systemctl restart emulateurs-web`. Un jeu déposé par Samba apparaît en 45 s.
 
 ---
 
