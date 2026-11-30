@@ -74,7 +74,7 @@ service se change dans l'unité systemd (`--port 8097`).
 - **Emplacements** : six par jeu ; libre = partie neuve ; suppression **avec confirmation** (« Annuler » a le
   focus) ; écrasement par sauvegarde sans confirmation.
 - **Plein écran** demandé au lancement, sur la page entière ; refusé par le navigateur sans geste de
-  l'utilisateur (lancement **à la manette**, relance après changement de cœur) : le jeu démarre alors en fenêtre.
+  l'utilisateur (lancement **à la manette**) : le jeu démarre alors en fenêtre.
 - **En jeu** : menu (pause) par **Échap**, raccourci manette, **300 px de souris** ou clic ; boutons Reprendre,
   Sauvegarder, Charger, lissage (shader SABR), Codes de triche, Manettes et touches, Quitter (confirmation), et
   hors plein écran **Reprendre en plein écran** (sélectionné d'office). Sortie du plein écran par le navigateur
@@ -109,7 +109,10 @@ d'initialisation), derrière un voile noir son coupé, levé 150 ms après (4 s 
 
 Garde-fous du serveur : état ≤ **96 Mo**, vignette ≤ **4 Mo**, réglages ≤ **512 ko**, codes ≤ **100** et **64 ko**
 (nom 120, code 1000 caractères) ; identifiant 16 hexadécimaux, emplacement 1 à `EMU_SLOTS` ; cœur validé contre la
-liste de la console ; JSON abîmé remplacé par les valeurs d'origine et signalé (`journalctl -u emulateurs-web`).
+liste de la console ; réglages d'un type inattendu refusés (**422**, motif dans `detail`) ; vignette et suppression
+d'état d'un jeu inconnu refusées (**404**, aucun dossier créé) ; JSON abîmé remplacé par les valeurs d'origine et signalé
+(`journalctl -u emulateurs-web`). Une 404 de l'API garde son motif (`detail` : « jeu introuvable », « emplacement
+vide »…), que la page affiche.
 Les sauvegardes internes (SRAM) restent dans le navigateur.
 
 ---
@@ -188,7 +191,7 @@ nouveaux cœurs : faire une sauvegarde en jeu avant de changer.
 
 Modifier : copie datée (dans le scratchpad, jamais dans le projet), `diff`, `py_compile`, tests, `sha256sum`.
 
-**Tests** (`tests/test_serveur.py`, 39 tests, dossier temporaire : ni ROM ni `saves/` touchés ; plus un test statique
+**Tests** (`tests/test_serveur.py`, 42 tests, dossier temporaire : ni ROM ni `saves/` touchés ; plus un test statique
 des modules de la page : chaque import désigne un fichier et des noms exportés, aucun module orphelin) :
 ```bash
 cd /srv/data/server/emulateurs
@@ -274,7 +277,7 @@ DIAG.aide()        // état, manettes, espion des entrées, test d'appui, focus
 
 | Méthode | Route | Rôle |
 |---|---|---|
-| `GET` | `/`, et toute URL inconnue hors `/api` et `/static` | la page |
+| `GET` | `/`, et toute URL inconnue hors `/api` et `/static` | la page ; un nom de fichier inconnu (`/favicon.ico`, `/neogeo.7z` quand `neogeo.zip` est retenu) reçoit un vrai 404 |
 | `GET` | `/sante` | `ok` |
 | `GET` | `/api/consoles` · `/api/consoles/{cid}/jeux` · `/api/jeux/{cid}/{jid}` | inventaire |
 | `GET`/`HEAD` | `/api/rom/{cid}/{jid}[/{nom}]` | la ROM, sous son vrai nom |
@@ -282,7 +285,7 @@ DIAG.aide()        // état, manettes, espion des entrées, test d'appui, focus
 | `GET`/`HEAD` · `PUT` · `DELETE` | `/api/etat/{cid}/{jid}/{slot}` | état (`?core=` à l'écriture) |
 | `GET`/`HEAD` · `PUT` | `/api/image/{cid}/{jid}/{slot}` | vignette (cache 7 jours ; états jamais) |
 | `GET` · `PUT` | `/api/codes/{cid}/{jid}` | codes ; `PUT` remplace la liste (vide = supprime `codes.json`) |
-| `GET` · `PUT` · `DELETE` | `/api/config/{cid}` | réglages d'une console ; `DELETE` = origine |
+| `GET` · `PUT` · `DELETE` | `/api/config/{cid}` | réglages d'une console (`PUT` : type de chaque clé contrôlé, 422 sinon) ; `DELETE` = origine |
 | `GET` | `/api/reglages` | réglages communs (lecture seule) |
 
 ---

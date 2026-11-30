@@ -41,6 +41,7 @@ async def api_etat_ecrire(cid: str, jid: str, slot: int, request: Request, core:
 @routeur.delete("/api/etat/{cid}/{jid}/{slot}")
 def api_etat_supprimer(cid: str, jid: str, slot: int):
     console_ou_404(cid); id_ou_400(jid); slot_ou_400(slot)
+    jeu_ou_404(cid, jid)          # jeu inconnu : 404, et aucun dossier créé sous saves/ (D6)
     supprimer_etat(cid, jid, slot)
     return {"ok": True, "slots": etat_des_slots(cid, jid)}
 
@@ -58,6 +59,7 @@ def api_image_lire(cid: str, jid: str, slot: int):
 @routeur.put("/api/image/{cid}/{jid}/{slot}")
 async def api_image_ecrire(cid: str, jid: str, slot: int, request: Request):
     console_ou_404(cid); id_ou_400(jid); slot_ou_400(slot)
+    jeu_ou_404(cid, jid)          # jeu inconnu : 404, et aucun dossier créé sous saves/ (D6)
     donnees = await request.body()
     if not donnees or len(donnees) > MAX_IMAGE:
         raise HTTPException(400, "vignette absente ou trop volumineuse")

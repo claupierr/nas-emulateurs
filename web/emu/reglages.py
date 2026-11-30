@@ -34,6 +34,27 @@ def lire_config(cid: str) -> dict:
     }
 
 
+def erreur_config(recu: dict) -> str | None:
+    """Motif du refus de réglages reçus, ou None. Un type inattendu, une fois écrit, ferait échouer toute lecture
+    des réglages de la console (D5) : il est refusé avant."""
+    def nombre(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+    regles = {
+        "controls": lambda v: v is None or isinstance(v, dict),
+        "options": lambda v: isinstance(v, dict),
+        "volume": lambda v: nombre(v) and 0 <= v <= 1,
+        "manettes": lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v),
+        "raccourcis": lambda v: isinstance(v, dict) and all(isinstance(x, dict) for x in v.values()),
+        "core": lambda v: isinstance(v, str),
+    }
+    attendus = {"controls": "objet ou null", "options": "objet", "volume": "nombre de 0 à 1",
+                "manettes": "liste de textes", "raccourcis": "objet d'objets", "core": "texte"}
+    for cle, valide in regles.items():
+        if cle in recu and not valide(recu[cle]):
+            return f"« {cle} » : {attendus[cle]} attendu"
+    return None
+
+
 def enregistrer_config(cid: str, recu: dict) -> None:
     """Fusionne les clés connues de « recu » dans les réglages actuels, puis les écrit."""
     config = lire_config(cid)

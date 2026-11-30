@@ -34,8 +34,17 @@ def page_accueil():
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
-def page_404(request: Request, _exc):
-    """Toute adresse inconnue hors /api et /static reçoit la page (routage côté navigateur)."""
-    if request.url.path.startswith(("/api/", "/static/")):
-        return JSONResponse({"erreur": "introuvable"}, status_code=404)
+def page_404(request: Request, exc):
+    """Toute adresse inconnue hors /api et /static reçoit la page (routage côté navigateur), sauf un nom de fichier
+    (point dans le dernier segment : /favicon.ico, /neogeo.7z quand neogeo.zip est retenu), qui reçoit un vrai 404 (D7).
+    Une 404 levée avec un motif (« jeu introuvable », « emplacement vide »…) le garde dans « detail », que la page
+    affiche (D4)."""
+    chemin = request.url.path
+    fichier = "." in chemin.rstrip("/").rsplit("/", 1)[-1]
+    if chemin.startswith(("/api/", "/static/")) or fichier:
+        corps = {"erreur": "introuvable"}
+        motif = getattr(exc, "detail", None)
+        if isinstance(motif, str) and motif not in ("Not Found", "introuvable"):
+            corps["detail"] = motif
+        return JSONResponse(corps, status_code=404)
     return page_accueil()

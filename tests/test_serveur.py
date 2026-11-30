@@ -181,8 +181,10 @@ class Fichiers(unittest.TestCase):
         r = client.get("/neogeo.zip")
         self.assertEqual((r.status_code, r.content), (200, b"bios-zip"))
         self.assertEqual(client.head("/neogeo.zip").status_code, 200)
-        # seul le BIOS retenu est servi ; tout autre nom à la racine reçoit la page (gestionnaire 404)
-        self.assertIn("<!DOCTYPE html>", client.get("/neogeo.7z").text)
+        # seul le BIOS retenu est servi ; tout autre NOM DE FICHIER à la racine reçoit un vrai 404 (D7)
+        for nom in ("/neogeo.7z", "/favicon.ico"):
+            r = client.get(nom)
+            self.assertEqual((r.status_code, r.json()), (404, {"erreur": "introuvable"}))
         self.assertEqual(client.get(f"/api/jeux/nes/{ZELDA}").json()["console"]["bios"], "")
 
 
@@ -235,6 +237,19 @@ class Etats(unittest.TestCase):
         self.assertTrue(r.json()["slots"][2]["vide"])
         restants = sorted(p.name for p in (TMP / "saves" / "nes" / ZELDA).iterdir())
         self.assertEqual(restants, ["jeu.txt"])
+
+    def test_jeu_inconnu_sans_dossier_orphelin(self):
+        # D6 : identifiant bien formé mais inconnu → 404, et rien n'est créé sous saves/
+        inconnu = "0123456789abcdef"
+        self.assertEqual(client.put(f"/api/image/nes/{inconnu}/1", content=b"PNG").status_code, 404)
+        self.assertEqual(client.delete(self.url(1, jid=inconnu)).status_code, 404)
+        self.assertFalse((TMP / "saves" / "nes" / inconnu).exists())
+
+    def test_motif_des_404_garde(self):
+        # D4 : la page affiche le motif (« emplacement vide »…) au lieu de « 404 — Not Found »
+        r = client.get(self.url(4))
+        self.assertEqual((r.status_code, r.json()), (404, {"erreur": "introuvable", "detail": "emplacement vide"}))
+        self.assertEqual(client.get("/api/jeux/nes/0123456789abcdef").json()["detail"], "jeu introuvable")
 
     def test_resume_par_console(self):
         d = TMP / "saves" / "nes" / ZELDA
@@ -305,6 +320,16 @@ class Reglages(unittest.TestCase):
         self.assertEqual(client.put(self.url, json=[1]).status_code, 400)
         self.assertEqual(client.put(self.url, content=b"x").status_code, 400)
         self.assertEqual(client.put(self.url, content=b" " * (config.MAX_CONFIG + 1)).status_code, 413)
+
+    def test_types_refuses(self):
+        # D5 : un type inattendu est refusé (422) au lieu d'être écrit puis de faire échouer toute lecture (500)
+        for corps in ({"options": [1]}, {"volume": "fort"}, {"volume": 2}, {"volume": True}, {"manettes": "a"},
+                      {"manettes": [1]}, {"raccourcis": {"sauver": "f2"}}, {"controls": [1]}, {"core": 3}):
+            with self.subTest(corps=corps):
+                self.assertEqual(client.put(self.url, json=corps).status_code, 422)
+        self.assertEqual(client.get(self.url).status_code, 200)
+        self.assertEqual(client.put(self.url, json={"volume": 0.3, "options": {"shader": "sabr"},
+                                                    "manettes": ["", "none"], "controls": None}).status_code, 200)
 
     def test_coeur_inconnu_ecarte_a_la_lecture(self):
         (TMP / "config" / "snes.json").write_text(json.dumps({"core": "bidon"}), encoding="utf-8")

@@ -44,5 +44,5 @@ export async function pageAccueil() {
   vue.querySelectorAll("[data-console]").forEach((el) => {
     el.addEventListener("click", () => { location.hash = `#/c/${el.dataset.console}`; });
   });
-  focusPremier();
+  focusPremier(vue);            // une console, jamais la barre du haut (D9)
 }

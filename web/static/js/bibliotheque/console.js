@@ -25,7 +25,13 @@ export async function pageConsole(cid) {
     "Taper directement pour chercher",
   ]);
   dessinerJeux();
-  focusPremier();
+  focusPremierJeu();
+}
+
+// Focus de départ : le premier jeu de la liste, sinon le premier élément de la page ; jamais la barre du haut (D9).
+export function focusPremierJeu() {
+  const jeu = vue.querySelector("[data-jeu]");
+  if (jeu) jeu.focus({ preventScroll: true }); else focusPremier(vue);
 }
 
 export function dessinerJeux() {

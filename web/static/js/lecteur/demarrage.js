@@ -27,9 +27,8 @@ export async function lancer({ donnees, slot, charger: aCharger, coeur }) {
   const core = coeurAutorise(c, coeur) || c.core;
   // Plein écran demandé tout de suite, avant toute attente : le navigateur
   // ne l'accorde que dans les secondes qui suivent un geste de l'utilisateur
-  // (ici, le choix de l'emplacement). Refus silencieux sinon : relance après
-  // un changement de cœur, ou validation à la manette, qui ne compte pas
-  // comme un geste.
+  // (ici, le choix de l'emplacement). Refus silencieux sinon : validation à
+  // la manette, qui ne compte pas comme un geste.
   entrerPleinEcran();
   partie.cid = c.id; partie.jid = jeu.id; partie.titre = jeu.titre; partie.slot = slot;
   partie.console = c; partie.maxCodes = donnees.limites.codes;
@@ -172,8 +171,8 @@ function surveillerDemarrage() {
     $("#chargement-detail").textContent = dit ? `${dit} — ${secondes} s` : `${secondes} s écoulées`;
     if (secondes === 25) {
       $("#chargement-texte").textContent = "Le jeu ne démarre pas. Causes possibles : cœur "
-        + "indisponible, ROM refusée par le cœur, mémoire insuffisante. Essayez un autre cœur, "
-        + "forcez le démarrage, ou revenez au menu.";
+        + "indisponible, ROM refusée par le cœur, mémoire insuffisante. Revenez au menu, puis "
+        + "essayez un autre cœur.";
     }
   }, 700);
 }

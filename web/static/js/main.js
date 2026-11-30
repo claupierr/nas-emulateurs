@@ -14,7 +14,7 @@
  * « keydown » avant le relais du clavier en jeu, et les raccourcis du jeu l'interceptent en phase de capture. */
 
 import { etat } from "./commun/etat.js";
-import { initRoutage, reprendrePartie, router } from "./bibliotheque/routage.js";
+import { initRoutage, router } from "./bibliotheque/routage.js";
 import { initActions } from "./lecteur/actions.js";
 import { initClavierJeu } from "./lecteur/clavier.js";
 import { initDemarrage } from "./lecteur/demarrage.js";
@@ -32,9 +32,9 @@ import { initPile } from "./fenetres/pile.js";
 initClavier();
 initManettes();
 initRoutage();
-window.addEventListener("load", async () => {
+window.addEventListener("load", () => {
   rafraichirManettes(true);
-  if (!(await reprendrePartie())) router();
+  router();
 });
 
 // Lecteur (ancien player.js)

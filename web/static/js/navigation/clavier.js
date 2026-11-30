@@ -1,13 +1,13 @@
 /* Clavier hors jeu : flèches, Échap, recherche directe, capture du mappage.
  * Module de la page (static/js/navigation/clavier.js). */
 
-import { $, vue } from "../commun/dom.js";
+import { $ } from "../commun/dom.js";
 import { etat } from "../commun/etat.js";
-import { dessinerJeux } from "../bibliotheque/console.js";
+import { dessinerJeux, focusPremierJeu } from "../bibliotheque/console.js";
 import { TOUCHES } from "../consoles/touches.js";
 import { fenetreOuverte } from "../fenetres/pile.js";
 import { affecter, annulerEcoute } from "../mappage/capture.js";
-import { deplacer, focusPremier } from "./focus.js";
+import { deplacer } from "./focus.js";
 import { retourArriere } from "./retour.js";
 
 export function initClavier() {
@@ -33,8 +33,8 @@ export function initClavier() {
       return;
     }
     if (ev.target === $("#recherche")) {
-      if (ev.key === "Escape") { $("#recherche").value = ""; etat.filtre = ""; dessinerJeux(); focusPremier(); }
-      if (ev.key === "Enter" || ev.key === "ArrowDown") { ev.preventDefault(); focusPremier(vue); }
+      if (ev.key === "Escape") { $("#recherche").value = ""; etat.filtre = ""; dessinerJeux(); focusPremierJeu(); }
+      if (ev.key === "Enter" || ev.key === "ArrowDown") { ev.preventDefault(); focusPremierJeu(); }
       return;
     }
     // Pendant une partie, le clavier appartient au jeu : la navigation ne reprend
