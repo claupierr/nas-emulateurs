@@ -2,7 +2,7 @@
 
 > Référence du projet, à la racine de `/srv/data/server/emulateurs/` ; dépôt privé
 > `git@github.com:claupierr/nas-emulateurs.git`. Contexte général : `/srv/data/server/admin/CONTEXTE-SERVEUR-nas.md`.
-> **Le système réel fait foi.** Mise à jour : **29/11/2026**.
+> **Le système réel fait foi.** Mise à jour : **30/11/2026**.
 
 ---
 
@@ -37,15 +37,15 @@ sert les fichiers, garde sauvegardes et réglages. ROM ouvertes **en lecture seu
 ```
 /srv/data/server/emulateurs/
 ├── EMULATEURS.md · .env (600) · .gitignore · notes.txt (non suivi) · emulateurs-web.service (copie de l'unité)
-├── tests/test_serveur.py   tests du serveur (unittest, dossier temporaire : ni ROM ni saves/ touchés)
+├── tests/test_serveur.py   tests du serveur et des imports de la page (unittest, dossier temporaire)
 ├── web/
 │   ├── app.py              point d'entrée (uvicorn app:app) : assemble les routes DANS L'ORDRE, --info
 │   ├── emu/                paquet du serveur, un module par fonction : config (.env, limites, CDN) · catalogue
 │   │                       (consoles) · fichiers · controles · inventaire · sauvegardes · codes · reglages · info
-│   │                       · routes/ (inventaire, fichiers, etats, codes, reglages, page)
+│   │                       · statiques · routes/ (inventaire, fichiers, etats, codes, reglages, page)
 │   ├── index.html          page unique
-│   └── static/  css/app.css · img/ (illustrations des manettes) · js/ : page en modules ES (section 6,
-│                « Organisation de la page ») · js/diag.js (diagnostic, à la demande)
+│   └── static/  css/app.css · img/ (illustrations des manettes) · js/ : page en modules ES (section 7)
+│                · js/diag.js (diagnostic, à la demande)
 ├── saves/<console>/<id jeu>/  slot1-6.state + .png + .json (cœur) · codes.json · jeu.txt
 └── config/  <console>.json (écrit par le site) · reglages.json et dossiers.json (facultatifs, à la main)
 ```
@@ -205,6 +205,16 @@ l'élément ou la réponse) ; jamais deux suites lourdes en même temps. La moit
 Le banc de page du refactor (hors du projet : `/home/pc/Claude/bancs/emulateurs-page/LISEZMOI.md`) suit les mêmes règles :
 un seul Firefox, un onglet par parcours, 35 états dont un jeu réellement lancé, ≈ 35-50 s (sans le jeu : même variable).
 
+---
+
+## 7. Organisation du code et ajout d'une console
+
+Rangement par rôle technique, dépendances dans un seul sens ; refactor de novembre 2026 sans changement de comportement
+(banc de page, section 6), puis corrections D1 à D9.
+
+**Serveur** (`web/`) : `app.py` assemble l'application dans l'ordre ; le paquet `emu/` a un module par fonction
+(section 2) ; les routes de `emu/routes/` sont minces (contrôle des paramètres, appel du module, réponse).
+
 **Organisation de la page** (`web/static/js/`, modules ES natifs, sans compilation) : `main.js`, point d'entrée, pose
 les écouteurs **dans l'ordre d'origine** (menus, puis lecteur : la navigation au clavier écoute « keydown » avant le
 relais du clavier en jeu, les raccourcis du jeu l'interceptent en capture). Dépendances vers le bas :
@@ -225,9 +235,12 @@ en dernier par `main.js`, après les raccourcis du jeu). Nouvelle fenêtre : `ou
 repos des axes, `Fronts` montants), une instance pour les menus et une pour le jeu.
 État partagé : `commun/etat.js` (page) et `lecteur/partie.js` (partie en cours). Les `EJS_*` d'EmulatorJS restent des
 globales, posées par `lecteur/demarrage.js` seulement. Le diagnostic lit `window.EMU_DIAG` (état, contrôles), seul objet
-exposé, et importe les accès à EmulatorJS de `lecteur/emulatorjs.js`. ⚠️ Seul `main.js` porte `?v=` : `/static/js/` est servi en `Cache-Control: no-cache` (`emu/statiques.py`,
-304 si inchangé), sinon un module resté en cache survivrait à une mise à jour. Où mettre du code nouveau : dans le module
-de son rôle ; un écouteur posé au chargement va dans la fonction `init…()` de son module, appelée par `main.js`.
+exposé, et importe les accès à EmulatorJS de `lecteur/emulatorjs.js`. ⚠️ Seul `main.js` porte `?v=` : `/static/js/` est
+servi en `Cache-Control: no-cache` (`emu/statiques.py`, 304 si inchangé), sinon un module resté en cache survivrait à
+une mise à jour.
+
+**Où mettre du code nouveau** : dans le module de son rôle ; un écouteur posé au chargement va dans la fonction
+`init…()` de son module, appelée par `main.js` à sa place dans l'ordre.
 
 **Ajouter une console** : une entrée dans `web/emu/catalogue.py`, **seule description des consoles** (nom, couleur, cœurs,
 extensions, reconnaissance des dossiers, BIOS, rôles des boutons du mappage, illustration de la manette, formats de codes
@@ -235,13 +248,14 @@ de triche) ; la page la reçoit par l'API (`decrire_console`). En plus : l'illus
 de la vignette dans `web/static/js/consoles/dessins.js`. Le test `Catalogue` vérifie chaque entrée (rôles de 0 à 23 sans
 doublon, illustration présente). La limite des codes de triche (`MAX_CODES`) est servie par `/api/jeux` (`limites`).
 
-Ajouter une route : dans le module de `emu/routes/` de sa fonction ; **`/{nom}` (BIOS à la racine) reste incluse
-en dernier** dans `app.py`, sinon elle capture la page et `/static`. Statiques versionnés (`?v=<date>`, modules revalidés) : un
-rafraîchissement suffit ; seuls `app.py` et `emu/` demandent `sudo systemctl restart emulateurs-web`. Un jeu déposé par Samba apparaît en 45 s.
+**Ajouter une route** : dans le module de `emu/routes/` de sa fonction ; **`/{nom}` (BIOS à la racine) reste incluse
+en dernier** dans `app.py`, sinon elle capture la page et `/static`. Statiques versionnés (`?v=<date>`, modules
+revalidés) : un rafraîchissement suffit ; seuls `app.py` et `emu/` demandent `sudo systemctl restart emulateurs-web`.
+Un jeu déposé par Samba apparaît en 45 s.
 
 ---
 
-## 7. Contrôles et diagnostic
+## 8. Contrôles et diagnostic
 
 ```bash
 systemctl is-active emulateurs-web; curl -s http://localhost:8097/sante; echo      # active / ok
@@ -273,7 +287,7 @@ DIAG.aide()        // état, manettes, espion des entrées, test d'appui, focus
 
 ---
 
-## 8. Routes HTTP
+## 9. Routes HTTP
 
 | Méthode | Route | Rôle |
 |---|---|---|
@@ -290,7 +304,7 @@ DIAG.aide()        // état, manettes, espion des entrées, test d'appui, focus
 
 ---
 
-## 9. Dépôt git
+## 10. Dépôt git
 
 Privé, branche `main`, dans le dossier du projet (`.git` dans le miroir). `.gitignore` : `.env`, `saves/`,
 `config/`, `emu-*` (copies de livraison), `*.bak-*`, `__pycache__/`, `web/static/emulatorjs/`, `notes.txt`, ROM et
