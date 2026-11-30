@@ -202,8 +202,9 @@ La **suite rapide** ignore les tests lents (aujourd'hui le seul corps de 96 Mo, 
 **suite complète reste due avant chaque commit**. Règles (machine peu puissante, contexte section 2) : mesurer la durée
 de chaque test avant de couper ; un test lent se marque `@lent`, il ne se supprime pas ; aucune pause fixe (attendre
 l'élément ou la réponse) ; jamais deux suites lourdes en même temps. La moitié du temps est l'import de FastAPI (≈ 2 s).
-Le banc de page du refactor (hors du projet : `/home/pc/Claude/bancs/emulateurs-page/LISEZMOI.md`) suit les mêmes règles :
-un seul Firefox, un onglet par parcours, 35 états dont un jeu réellement lancé, ≈ 35-50 s (sans le jeu : même variable).
+Le banc de page du refactor (hors du projet, supprimé après livraison) suivait les mêmes règles : un seul Firefox, un
+onglet par parcours, 35 états dont un jeu réellement lancé, ≈ 35-50 s. Pour en refaire un : outils et méthode dans
+`/home/pc/Claude/bancs/commun/` (`LISEZMOI.md`, `exemple-empreinte-emulateurs.py`, `decouper_js.py`).
 
 ---
 
