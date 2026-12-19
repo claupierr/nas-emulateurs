@@ -4,7 +4,7 @@
 import { $, h } from "../commun/dom.js";
 import { partie } from "./partie.js";
 
-export function texteAide() {
+function texteAide() {
   const r = partie.raccourcis || {};
   const dit = (a) => {
     const c = (r[a] || {}).value, g = (r[a] || {}).value2;
@@ -13,6 +13,10 @@ export function texteAide() {
   return `Sauvegarde rapide : <b>${dit("sauver")}</b> · chargement rapide : <b>${dit("charger")}</b> ·
       menu : <b>${dit("menu")}</b>, ou un mouvement de souris.
       Touches et boutons se règlent par le bouton « Manettes et touches ».`;
+}
+
+export function majTexteAide() {
+  $("#sur-aide").innerHTML = texteAide();
 }
 
 export function majSlot() {

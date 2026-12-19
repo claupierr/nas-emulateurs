@@ -7,6 +7,7 @@ import { manettesAuto } from "../commun/etat.js";
 import { message } from "../commun/messages.js";
 import { controlesParDefaut } from "../consoles/touches.js";
 import { emu, ui } from "./emulatorjs.js";
+import { majTexteAide } from "./infos.js";
 import { partie } from "./partie.js";
 import { relacherTout } from "./pont-manettes.js";
 
@@ -25,6 +26,7 @@ export function prendreReglages(config) {
   partie.controles = config.controls || controlesParDefaut();
   partie.manettesJoueurs = config.manettes || manettesAuto();
   partie.raccourcis = config.raccourcis || {};
+  majTexteAide();   // le menu rappelle ces raccourcis
 }
 
 // Après un passage par le mappage : nouveau réglage pour le pont manette, et

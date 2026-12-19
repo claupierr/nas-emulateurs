@@ -10,7 +10,7 @@ import { masquerBoutonsBarre, montrerCurseur } from "./barre-ejs.js";
 import { centrerImage } from "./cadrage.js";
 import { ui } from "./emulatorjs.js";
 import { chargerAuDemarrage, lireEtat } from "./etats.js";
-import { majSlot, texteAide } from "./infos.js";
+import { majSlot } from "./infos.js";
 import { majLissage } from "./lissage.js";
 import { partie } from "./partie.js";
 import { entrerPleinEcran, reprendrePleinEcran } from "./plein-ecran.js";
@@ -49,7 +49,6 @@ export async function lancer({ donnees, slot, charger: aCharger, coeur }) {
   $("#sur-titre").textContent = jeu.titre;
   majSlot();
   majBoutonCodes();
-  $("#sur-aide").innerHTML = texteAide();
 
   const config = donnees.config || {};
   const base = donnees.reglages.emulatorjs.replace(/\/?$/, "/");   // jamais vide (serveur)
