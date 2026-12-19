@@ -2,7 +2,7 @@
 
 > Référence du projet, à la racine de `/srv/data/server/emulateurs/` ; dépôt privé
 > `git@github.com:claupierr/nas-emulateurs.git`. Contexte général : `/srv/data/server/admin/CONTEXTE-SERVEUR-nas.md`.
-> **Le système réel fait foi.** Mise à jour : **30/11/2026**.
+> **Le système réel fait foi.** Mise à jour : **19/12/2026**.
 
 ---
 
@@ -44,7 +44,8 @@ sert les fichiers, garde sauvegardes et réglages. ROM ouvertes **en lecture seu
 │   │                       (consoles) · fichiers · controles · inventaire · sauvegardes · codes · reglages · info
 │   │                       · statiques · routes/ (inventaire, fichiers, etats, codes, reglages, page)
 │   ├── index.html          page unique
-│   └── static/  css/app.css · img/ (illustrations des manettes) · js/ : page en modules ES (section 7)
+│   └── static/  css/app.css · fonts/ (police hébergée, licence OFL) · img/ (illustrations des manettes) ·
+│                  js/ : page en modules ES (section 7)
 │                · js/diag.js (diagnostic, à la demande)
 ├── saves/<console>/<id jeu>/  slot1-6.state + .png + .json (cœur) · codes.json · jeu.txt
 └── config/  <console>.json (écrit par le site) · reglages.json et dossiers.json (facultatifs, à la main)
@@ -84,7 +85,8 @@ service se change dans l'unité systemd (`--port 8097`).
   Game Genie ou `0079:05` (NES), Game Genie ou Pro Action Replay (SNES, Mega Drive), Game Genie ou GameShark (GB),
   GameShark (N64) ; arcade peu fiable. Code incompris : **ignoré sans message**.
 - **Tactile** : menu par le bouton à trois barres (`#btn-menu-tactile`, appareil sans souris, décalé de 76 px à
-  l'horizontale pour la gâchette R) ; manette virtuelle **agrandie de 20 %** ; menus resserrés sur petit écran.
+  l'horizontale pour la gâchette R) ; manette virtuelle **agrandie de 20 %** ; menus resserrés sur petit écran ;
+  téléphone debout : image centrée, deux consoles, jeux ou sauvegardes par ligne.
 - **Raccourcis** : **F2** sauvegarde rapide, **F4** chargement rapide, **Échap** menu, **P** pause (remappables).
 - **Mappage** (par console) : quatre joueurs, colonnes clavier et manette, raccourcis de sauvegarde et chargement
   rapides ; **un périphérique précis par joueur** (témoin d'activité) ; **Enregistrer** valide. **Saisie
@@ -149,6 +151,10 @@ Rien de ceci n'est documenté en amont.
   direction est calculée avec `getBoundingClientRect()` moins `clientWidth / 2`, un transform décalerait le centre de
   12 px. Son bloc est agrandi par la taille (125 → 150 px, `:has(.ejs_dpad_main)`), ses voisins (L de la SNES) un
   par un. Le stick N64 (nipplejs) supporte le transform.
+- **Image collée en haut, téléphone debout** : les cœurs 4.2.3 doublent le décalage vertical quand l'écran est plus haut
+  que large ; `lecteur/cadrage.js` ajoute `video_viewport_bias_y = 0.75` à `retroarch.cfg` avant le démarrage (écrans
+  tactiles seulement) et l'image est centrée. `video_top_portrait_viewport` est **sans effet**. À revérifier à chaque
+  changement de version d'EmulatorJS.
 - **Forme de l'objet EmulatorJS** : la 4.2.3 porte tout sur l'objet principal, les récentes dans `.frontend` ;
   `lecteur/emulatorjs.js` accepte les deux.
 - **Codes de triche** : bouton `cheat` masqué ; `gameManager.resetCheat()` puis `setCheat(index, 1, code)`. ⚠️ Le
@@ -191,7 +197,7 @@ nouveaux cœurs : faire une sauvegarde en jeu avant de changer.
 
 Modifier : copie datée (dans le scratchpad, jamais dans le projet), `diff`, `py_compile`, tests, `sha256sum`.
 
-**Tests** (`tests/test_serveur.py`, 42 tests, dossier temporaire : ni ROM ni `saves/` touchés ; plus un test statique
+**Tests** (`tests/test_serveur.py`, 44 tests, dossier temporaire : ni ROM ni `saves/` touchés ; plus un test statique
 des modules de la page : chaque import désigne un fichier et des noms exportés, aucun module orphelin) :
 ```bash
 cd /srv/data/server/emulateurs
@@ -222,7 +228,7 @@ relais du clavier en jeu, les raccourcis du jeu l'interceptent en capture). Dép
 ```
 bibliotheque/routage · navigation/clavier · manettes/boucle         page, clavier hors jeu, boucle des manettes
 navigation/retour · bibliotheque/console · bibliotheque/accueil
-lecteur/   demarrage · actions · raccourcis · triche · surimpression · reglages · lissage · barre-ejs · plein-ecran ·
+lecteur/   demarrage · actions · raccourcis · triche · surimpression · reglages · lissage · cadrage · barre-ejs · plein-ecran ·
            clavier · etats · voile · infos · pont-manettes · emulatorjs · partie
 mappage/   tableau · capture        fenetres/  emplacements · confirmation
 manettes/lecture · navigation/focus · consoles/ (touches, dessins, coeurs) · commun/ (dom, api, messages, format,
@@ -239,6 +245,15 @@ globales, posées par `lecteur/demarrage.js` seulement. Le diagnostic lit `windo
 exposé, et importe les accès à EmulatorJS de `lecteur/emulatorjs.js`. ⚠️ Seul `main.js` porte `?v=` : `/static/js/` est
 servi en `Cache-Control: no-cache` (`emu/statiques.py`, 304 si inchangé), sinon un module resté en cache survivrait à
 une mise à jour.
+
+**Style « Aplat »** (`web/static/css/app.css`, 19/12/2026) : fonds unis, sans dégradé ni ombre ; une seule couleur vive à la
+fois, `--accent`, celle de la console (`couleur` de `catalogue.py`, posée par la page ; blanc cassé sur l'accueil, où chaque
+carte porte la sienne). Texte foncé, texte clair et fonds teintés en sont **déduits** par `color-mix()` en tête de fichier :
+une nouvelle teinte, assez claire pour un texte foncé, suffit. Dessins des consoles : une classe par matière (`corps`,
+`creux`, `detail`, `touche`, `gachette`), colorée par la feuille de style. Police Bricolage Grotesque dans `static/fonts/` :
+aucun appel à un site tiers. ⚠️ **Les flèches et la croix choisissent l'élément voisin d'après sa position à l'écran**
+(`navigation/focus.js`) : changer une largeur ou une marge peut dérouter la navigation, surtout au mappage, où les largeurs
+des onglets, de la liste des manettes et du bouton Enregistrer sont fixées pour cela. Comparer les voisins avant et après.
 
 **Où mettre du code nouveau** : dans le module de son rôle ; un écouteur posé au chargement va dans la fonction
 `init…()` de son module, appelée par `main.js` à sa place dans l'ordre.

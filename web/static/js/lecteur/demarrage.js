@@ -7,6 +7,7 @@ import { etat } from "../commun/etat.js";
 import { message } from "../commun/messages.js";
 import { coeurAutorise } from "../consoles/coeurs.js";
 import { masquerBoutonsBarre, montrerCurseur } from "./barre-ejs.js";
+import { centrerImage } from "./cadrage.js";
 import { ui } from "./emulatorjs.js";
 import { chargerAuDemarrage, lireEtat } from "./etats.js";
 import { majSlot, texteAide } from "./infos.js";
@@ -107,6 +108,7 @@ export async function lancer({ donnees, slot, charger: aCharger, coeur }) {
   // Les contrôles sont appliqués par EJS_defaultControls AVANT le démarrage :
   // EmulatorJS convertit alors les noms de touches en codes. Les réécrire après
   // coup (dans EJS_ready) remettrait des chaînes et le clavier ne répondrait plus.
+  window.EJS_ready = centrerImage;
   window.EJS_onGameStart = () => {
     partie.demarre = true;
     clearInterval(partie.surveillance);

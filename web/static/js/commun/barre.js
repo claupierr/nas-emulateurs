@@ -6,6 +6,7 @@ import { $ } from "./dom.js";
 export function majBarre({ titre, retour, recherche }) {
   $("#titre-barre").textContent = titre;
   $("#retour").hidden = !retour;
+  $(".barre").classList.toggle("de-console", retour);   // pages d'une console : barre à sa couleur
   $("#recherche").hidden = !recherche;
   if (!recherche) $("#recherche").value = "";
 }

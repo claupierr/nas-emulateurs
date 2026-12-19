@@ -69,7 +69,7 @@ function dessinerSlots(slots, options, choisir, effacer) {
     const actif = (autoriserVide || !s.vide) && !(incompatible && bloquer);
     const statut = s.vide ? "libre"
       : `${formatDate(s.date)}${s.core ? ` · ${h(s.core)}` : " · cœur inconnu"}`;
-    return `<button class="slot nav ${incompatible ? "incompatible" : ""}" data-slot="${s.slot}"
+    return `<button class="slot nav ${incompatible ? "incompatible" : ""}${s.vide ? "libre" : ""}" data-slot="${s.slot}"
           ${actif ? "" : "disabled"}>
         <span class="apercu" ${s.image ? `style="background-image:url('${s.image}')"` : ""}>
           ${s.image ? "" : (s.vide ? "emplacement libre" : "sans aperçu")}

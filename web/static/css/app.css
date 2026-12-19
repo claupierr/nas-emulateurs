@@ -1,24 +1,50 @@
 /* ------------------------------------------------------------------------- *
- * Site émulateur du serveur « nas » — styles (Material, thème sombre)
+ * Site émulateur du serveur « nas » — styles « Aplat » (thème sombre)
  * /srv/data/server/emulateurs/web/static/css/app.css
+ *
+ * Principe : fonds unis, sans dégradé, ni ombre, ni liseré. Une seule couleur
+ * vive à la fois, --accent, celle de la console (emu/catalogue.py, posée par la
+ * page) ; toutes ses nuances (texte foncé, texte clair, fonds teintés) en sont
+ * déduites ici. Le focus est toujours un anneau, visible de loin à la manette.
  * ------------------------------------------------------------------------- */
 
+/* Bricolage Grotesque (licence OFL, fonts/OFL.txt), hébergée ici : aucun appel extérieur. */
+@font-face {
+  font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url("/static/fonts/bricolage-grotesque-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url("/static/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --fond: #121014;
-  --surface: #1c1a20;
-  --surface-haut: #262430;
-  --surface-contour: #35323e;
-  --texte: #e7e0ec;
-  --texte-faible: #a9a2b3;
-  --accent: #d0bcff;
-  --accent-sombre: #4a3f6b;
-  --sur-accent: #22133f;
+  --fond: #141416;
+  --surface: #1d1d20;          /* fenêtres, pied de page, lignes */
+  --surface-carte: #222226;
+  --surface-haut: #2a2a2e;     /* boutons et listes posés sur le fond */
+  --surface-vive: #2f2f34;     /* boutons et champs posés sur une fenêtre */
+  --texte: #f4f3f1;
+  --texte-faible: #b0aeb5;
+  --danger: #571a14;
+  --sur-danger: #ffd9d4;
+  --suppression: #ffb3aa;      /* corbeilles */
+  --accent: #f4f3f1;
   --rayon-s: 12px;
-  --rayon-m: 20px;
-  --rayon-l: 28px;
-  --ombre-1: 0 1px 3px rgb(0 0 0 / .5);
-  --ombre-2: 0 6px 18px rgb(0 0 0 / .45);
-  --police: "Roboto", "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rayon-m: 14px;
+  --rayon-l: 22px;
+  --police: "Bricolage Grotesque", "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* Nuances de l'accent : recalculées partout où --accent est posé. */
+:root, .carte-console {
+  --sur-accent: color-mix(in oklab, var(--accent) 26%, #000);
+  --accent-clair: color-mix(in oklab, var(--accent) 72%, #fff);
+  --accent-fonce: color-mix(in oklab, var(--accent) 20%, var(--fond));
+  --accent-moyen: color-mix(in oklab, var(--accent) 32%, var(--fond));
 }
 
 * { box-sizing: border-box; }
@@ -35,9 +61,10 @@ html, body {
   overscroll-behavior: none;
 }
 
-h1, h2, h3 { margin: 0; font-weight: 500; letter-spacing: .2px; }
+h1, h2, h3 { margin: 0; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; }
 p { margin: 0; }
 .secondaire { color: var(--texte-faible); font-size: .875rem; }
+input::placeholder { color: currentColor; opacity: .72; }
 
 /* ----------------------------------------------------------- barre du haut */
 
@@ -45,47 +72,49 @@ p { margin: 0; }
   position: sticky; top: 0; z-index: 5;
   display: flex; align-items: center; gap: 12px;
   padding: 14px 24px;
-  background: color-mix(in srgb, var(--fond) 88%, transparent);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--surface-contour);
+  background: var(--fond);
 }
 .barre h1 {
-  font-size: 1.375rem; min-width: 0;
+  font-size: 1.75rem; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .barre-fin { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 
 .pastille {
-  font-size: .75rem; color: var(--texte-faible); background: transparent;
-  border: 1px solid var(--surface-contour); border-radius: 999px;
-  padding: 6px 14px; white-space: nowrap; cursor: pointer;
+  min-height: 44px; border: 0; border-radius: var(--rayon-s); padding: 0 16px;
+  background: var(--surface-haut); color: var(--texte);
+  font-size: .875rem; font-weight: 600; white-space: nowrap; cursor: pointer;
 }
-.pastille:hover, .pastille:focus-visible { background: var(--surface-haut); color: var(--texte); }
+.pastille:hover { background: var(--surface-vive); }
 
 #recherche {
-  background: var(--surface); color: var(--texte);
-  border: 1px solid var(--surface-contour); border-radius: 999px;
-  padding: 10px 18px; min-width: 220px; font: inherit; font-size: .9375rem;
+  height: 44px; width: 232px; border: 0; border-radius: var(--rayon-s); padding: 0 16px;
+  background: #fff; color: var(--sur-accent); font: inherit; font-size: .9375rem;
 }
-#recherche::placeholder { color: var(--texte-faible); }
+
+/* Pages d'une console : la barre prend sa couleur (classe posée par commun/barre.js). */
+.barre.de-console { background: var(--accent); color: var(--sur-accent); }
+.barre.de-console :is(.icone, .pastille) { background: var(--sur-accent); color: var(--accent-clair); }
+.barre.de-console :is(.icone, .pastille):hover { background: color-mix(in oklab, var(--sur-accent) 85%, #fff); }
+.barre.de-console :focus-visible { outline-color: var(--sur-accent); }
 
 /* -------------------------------------------------------------- structure */
 
 .vue { padding: 28px 24px 96px; max-width: 1400px; margin: 0 auto; }
 .aide {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 4;
-  padding: 10px 24px; font-size: .8125rem; color: var(--texte-faible);
-  background: color-mix(in srgb, var(--fond) 92%, transparent);
-  border-top: 1px solid var(--surface-contour);
-  display: flex; gap: 20px; flex-wrap: wrap;
+  padding: 12px 24px; font-size: .8125rem; color: var(--texte-faible);
+  background: var(--surface);
+  display: flex; gap: 8px 24px; flex-wrap: wrap;
 }
-.aide b { color: var(--texte); font-weight: 500; }
+.aide b { color: var(--texte); font-weight: 650; }
 
 .vide {
-  border: 1px dashed var(--surface-contour); border-radius: var(--rayon-m);
+  border-radius: var(--rayon-m); background: var(--surface);
   padding: 32px; text-align: center; color: var(--texte-faible);
 }
-.vide code { color: var(--accent); font-size: .875rem; }
+.feuille .vide { background: var(--surface-haut); }
+.vide code { color: var(--accent-clair); font-size: .875rem; }
 
 /* ------------------------------------------------------------- accueil */
 
@@ -97,19 +126,27 @@ p { margin: 0; }
   display: grid; gap: clamp(10px, 2vw, 20px);
   grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 22vw, 280px), 1fr));
 }
+/* Chaque carte porte la couleur de sa console dans --accent (accueil.js). */
 .carte-console {
   position: relative; display: block; text-align: left;
   border: 0; padding: 0; overflow: hidden; cursor: pointer;
-  border-radius: var(--rayon-l);
-  background: var(--surface); color: var(--texte);
-  box-shadow: var(--ombre-1);
-  transition: box-shadow .18s ease, transform .18s ease;
+  border-radius: 18px;
+  background: var(--accent); color: var(--sur-accent);
+  transition: filter .18s ease, transform .18s ease;
 }
-.carte-console:hover, .carte-console:focus-visible { box-shadow: var(--ombre-2); transform: translateY(-2px); }
+.carte-console:hover, .carte-console:focus-visible { filter: brightness(1.05); transform: translateY(-2px); }
 .carte-console .art { display: block; width: 100%; aspect-ratio: 16 / 10; }
-.carte-console .legende { padding: 16px 20px 20px; }
-.carte-console .legende h2 { font-size: 1.25rem; }
+.carte-console .legende { display: flex; flex-direction: column; gap: 2px; padding: 4px 20px 20px; }
+.carte-console .legende h2 { font-size: 1.625rem; line-height: 1.15; }
+.carte-console .legende .secondaire { color: inherit; font-weight: 500; }
 .carte-console[data-vide="1"] { opacity: .55; }
+
+/* Dessins des manettes (consoles/dessins.js) : une classe par matière. */
+.art .corps { fill: var(--sur-accent); }
+.art .gachette { fill: var(--sur-accent); opacity: .6; }
+.art .creux { fill: #fff; opacity: .14; }
+.art .detail { fill: #fff; }
+.art .touche { fill: var(--accent); }
 
 /* --------------------------------------------------------------- jeux */
 
@@ -119,21 +156,25 @@ p { margin: 0; }
 }
 .carte-jeu {
   display: flex; flex-direction: column; gap: 0; text-align: left;
-  border: 1px solid var(--surface-contour); border-radius: var(--rayon-m);
-  background: var(--surface); color: var(--texte); cursor: pointer;
+  border: 0; border-radius: var(--rayon-m);
+  background: var(--surface-carte); color: var(--texte); cursor: pointer;
   padding: 0; overflow: hidden;
-  transition: border-color .15s ease, background .15s ease;
+  transition: background .15s ease;
 }
-.carte-jeu:hover, .carte-jeu:focus-visible { border-color: var(--accent); background: var(--surface-haut); }
+.carte-jeu:hover, .carte-jeu:focus-visible { background: var(--surface-vive); }
 .carte-jeu .miniature {
-  aspect-ratio: 4 / 3; background: #0b0a0d center/cover no-repeat;
-  display: grid; place-items: center; color: var(--accent-sombre);
-  font-size: 2rem; font-weight: 500;
+  aspect-ratio: 4 / 3; background: #000 center/cover no-repeat;
+  display: grid; place-items: center; color: var(--accent-clair);
+  font-size: 2rem; font-weight: 750;
 }
-.carte-jeu .nom { padding: 12px 14px; font-size: .9375rem; line-height: 1.35; }
+/* Titre, puis sauvegardes sur leur propre ligne. */
+.carte-jeu .nom {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  padding: 12px 14px 14px; font-size: .9375rem; font-weight: 600; line-height: 1.35; text-wrap: balance;
+}
 .carte-jeu .marque {
-  display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
-  color: var(--accent); font-size: .75rem;
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--accent-clair); font-size: .8125rem; font-weight: 500;
 }
 .carte-jeu .marque svg { width: 14px; height: 14px; fill: currentColor; }
 
@@ -141,43 +182,47 @@ p { margin: 0; }
 
 button { font: inherit; }
 .rempli, .tonal, .texte {
-  border: 0; border-radius: 999px; cursor: pointer;
-  padding: 12px 26px; font-size: .9375rem; font-weight: 500;
+  min-height: 46px; border: 0; border-radius: var(--rayon-s); cursor: pointer;
+  padding: 0 22px; font-size: .9375rem; font-weight: 600;
   transition: background .15s ease, filter .15s ease;
 }
 .rempli { background: var(--accent); color: var(--sur-accent); }
 .rempli:hover, .rempli:focus-visible { filter: brightness(1.08); }
-.tonal { background: var(--surface-haut); color: var(--texte); }
-.tonal:hover, .tonal:focus-visible { background: var(--accent-sombre); }
-.texte { background: transparent; color: var(--accent); padding: 12px 18px; }
-.texte:hover, .texte:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.rempli:focus-visible { outline-color: #fff; }
+.rempli:disabled { background: var(--surface); color: #97959d; filter: none; cursor: default; }
+.feuille .rempli:disabled { background: var(--surface-haut); color: var(--texte-faible); }
+.tonal { background: var(--surface-vive); color: var(--texte); }
+.tonal:hover, .tonal:focus-visible { background: var(--accent-moyen); }
+.texte { background: transparent; color: var(--accent-clair); }
+.texte:hover, .texte:focus-visible { background: var(--accent-fonce); }
 
 .icone {
-  display: grid; place-items: center; width: 44px; height: 44px;
-  border: 0; border-radius: 999px; background: transparent; color: var(--texte); cursor: pointer;
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: var(--rayon-s); background: transparent; color: var(--texte); cursor: pointer;
 }
 .icone svg { width: 24px; height: 24px; fill: currentColor; }
-.icone:hover, .icone:focus-visible { background: var(--surface-haut); }
+.icone:hover, .icone:focus-visible { background: var(--surface-vive); }
 
+/* Anneau de focus : fin pour les éléments serrés, large pour les cartes. */
 :focus { outline: none; }
-:focus-visible {
-  outline: 3px solid var(--accent); outline-offset: 3px;
-}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:is(.carte-console, .carte-jeu, .slot):focus-visible { outline-width: 4px; outline-offset: 4px; }
+.carte-console:focus-visible { outline-color: #fff; }   /* son --accent est sa propre couleur */
 
 /* ---------------------------------------------------- emplacements (slots) */
 
 .voile {
   position: fixed; inset: 0; z-index: 20;
   display: grid; place-items: center; padding: 24px;
-  background: rgb(0 0 0 / .62);
+  background: rgb(0 0 0 / .72);
 }
 .feuille {
   width: min(760px, 100%); max-height: 88vh; overflow: auto;
   background: var(--surface); border-radius: var(--rayon-l);
-  padding: 28px; box-shadow: var(--ombre-2);
+  padding: 28px;
 }
-.feuille h2 { font-size: 1.375rem; margin-bottom: 4px; }
-.feuille .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.feuille h2 { font-size: 1.625rem; margin-bottom: 6px; }
+.feuille .actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
 
 .slots {
   display: grid; gap: clamp(8px, 1.5vw, 14px); margin-top: 20px;
@@ -185,23 +230,30 @@ button { font: inherit; }
 }
 .slot {
   position: relative; text-align: left; cursor: pointer; overflow: hidden;
-  border: 1px solid var(--surface-contour); border-radius: var(--rayon-m);
+  border: 0; border-radius: var(--rayon-m);
   background: var(--surface-haut); color: var(--texte); padding: 0;
   display: flex; flex-direction: column;   /* aperçu calé en haut, même si la carte voisine est plus haute */
 }
-.slot:hover, .slot:focus-visible { border-color: var(--accent); }
+.slot:hover, .slot:focus-visible { background: var(--surface-vive); }
 .slot .apercu {
-  aspect-ratio: 4 / 3; background: #0b0a0d center/cover no-repeat;
-  display: grid; place-items: center; color: var(--texte-faible); font-size: .8125rem;
+  aspect-ratio: 4 / 3; background: #000 center/cover no-repeat;
+  display: grid; place-items: center; color: var(--texte-faible); font-size: .875rem;
   text-align: center;
 }
-.slot .infos { display: block; padding: 10px 14px; }   /* bloc : la marge vaut pour toutes les lignes */
-.slot .infos strong { font-weight: 500; font-size: .9375rem; }
+.slot.libre .apercu { background-color: #242428; }   /* gris : rien n'y est sauvegardé (noir : sauvegarde sans aperçu) */
+.slot .infos { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 14px; }
+.slot .infos strong { font-weight: 650; font-size: 1rem; }
+.slot .infos .secondaire { color: #c3c1c8; }
+.slot .alerte, .slot .avis { font-size: .8125rem; font-weight: 500; }
+.slot .alerte { color: var(--suppression); }
+.slot .avis { color: var(--accent-clair); }
+.slot[disabled] { opacity: .55; cursor: not-allowed; }
 .slot-effacer {
-  position: absolute; top: 8px; right: 8px; width: 34px; height: 34px;
-  border: 0; border-radius: 999px; cursor: pointer;
-  background: rgb(0 0 0 / .6); color: #ffb4ab; display: grid; place-items: center;
+  position: absolute; top: 8px; right: 8px; width: 36px; height: 36px;
+  border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--fond); color: var(--suppression); display: grid; place-items: center;
 }
+.slot-effacer:hover { background: var(--danger); }
 .slot-effacer svg { width: 18px; height: 18px; fill: currentColor; }
 
 /* ------------------------------------------------------------------ jeu */
@@ -214,7 +266,7 @@ button { font: inherit; }
   position: absolute; inset: 0; z-index: 12;
   display: flex; flex-direction: column;
   padding: 40px clamp(24px, 6vw, 72px) 96px;   /* 96px : place pour la barre EmulatorJS */
-  background: rgb(0 0 0 / .72);
+  background: rgb(12 12 14 / .89);             /* assez dense pour que le jeu ne gêne pas la lecture */
   animation: apparait .3s ease-out;
 }
 #surimpression.sortie { animation: disparait .3s ease-in forwards; }
@@ -226,20 +278,26 @@ button { font: inherit; }
 }
 .sur-centre {
   margin: auto; display: flex; flex-direction: column; align-items: center;
-  gap: 10px; text-align: center;
+  gap: 8px; text-align: center;
 }
-.sur-centre h2 { font-size: 2rem; }
+.sur-centre h2 { font-size: 2.375rem; line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
+#sur-console {
+  padding: 4px 12px; border-radius: 8px; background: var(--accent); color: var(--sur-accent);
+  font-size: .875rem; font-weight: 700;
+}
+#sur-slot, #sur-aide { color: #c3c1c8; }
+#sur-aide b { color: var(--texte); font-weight: 650; }
 /* Bloc d'environ 350 x 400 px : sept boutons de 350 x 50, séparés de 8 px. */
 .surimpression-actions {
   margin-top: 18px; display: flex; flex-direction: column; gap: 8px;
   width: min(350px, 86vw);
 }
 .grand {
-  width: 100%; height: 50px; padding: 0 24px; font-size: 1rem;
+  width: 100%; height: 50px; padding: 0 24px; font-size: 1rem; font-weight: 650;
   display: flex; align-items: center; justify-content: center;
 }
-.quitter { background: #93000a; color: #ffdad6; border: 0; border-radius: 999px; cursor: pointer; font-weight: 500; }
-.quitter:hover, .quitter:focus-visible { background: #b3261e; }
+.quitter { background: var(--danger); color: var(--sur-danger); border: 0; border-radius: var(--rayon-s); cursor: pointer; }
+.quitter:hover, .quitter:focus-visible { background: #7a241c; }
 .surimpression-bas { max-width: 80ch; margin: 0 auto; text-align: center; }
 
 /* Barre d'outils d'EmulatorJS (volume, réglages, plein écran) : visible avec la
@@ -298,122 +356,22 @@ button { font: inherit; }
    bouton de démarrage d'EmulatorJS doivent rester visibles en dessous. */
 #chargement {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 11;
-  display: flex; justify-content: center; padding: 20px clamp(16px, 4vw, 40px);
-  background: linear-gradient(to top, rgb(0 0 0 / .94), rgb(0 0 0 / .74));
+  display: flex; justify-content: center; padding: 24px clamp(16px, 4vw, 40px);
+  background: var(--surface);
   color: var(--texte-faible);
 }
-.charge-boite { display: flex; flex-direction: column; gap: 10px; width: min(900px, 100%); }
-.charge-ligne { display: flex; align-items: center; gap: 12px; color: var(--texte); }
-.charge-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.charge-boite { display: flex; flex-direction: column; gap: 8px; width: min(900px, 100%); }
+.charge-ligne { display: flex; align-items: center; gap: 14px; color: var(--texte); font-size: 1.0625rem; font-weight: 600; }
+.charge-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.charge-actions .texte { background: var(--surface-vive); color: var(--texte); }
+.charge-actions .texte:is(:hover, :focus-visible) { background: var(--accent-moyen); }
 #chargement-detail { font-family: ui-monospace, monospace; word-break: break-word; }
 .spin {
-  width: 22px; height: 22px; border-radius: 999px;
-  border: 3px solid var(--surface-contour); border-top-color: var(--accent);
+  flex: none; width: 24px; height: 24px; border-radius: 999px;
+  border: 4px solid #3a3a40; border-top-color: var(--accent);
   animation: tourne .9s linear infinite;
 }
 @keyframes tourne { to { transform: rotate(360deg); } }
-
-/* --------------------------------------------------------------- messages */
-
-#messages {
-  position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%);
-  z-index: 30; display: flex; flex-direction: column; gap: 8px; align-items: center;
-  pointer-events: none;
-}
-.message {
-  background: var(--surface-haut); color: var(--texte);
-  border-radius: var(--rayon-s); padding: 12px 20px; box-shadow: var(--ombre-2);
-  font-size: .9375rem;
-}
-.message.erreur { background: #5c1a19; color: #ffdad6; }
-
-/* ------------------------------------------------------- mappage des touches */
-
-.feuille.etroite { width: min(440px, 100%); }
-.feuille.large { width: min(960px, 100%); }
-
-.entete-console { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-
-.joueurs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-.onglet {
-  border: 1px solid var(--surface-contour); border-radius: 999px; cursor: pointer;
-  background: transparent; color: var(--texte); padding: 9px 20px; font-size: .9375rem;
-}
-.onglet[aria-selected="true"] { background: var(--accent); color: var(--sur-accent); border-color: transparent; }
-
-.mappage {
-  border: 1px solid var(--surface-contour); border-radius: var(--rayon-s); overflow: hidden;
-}
-.ligne-map {
-  display: grid; grid-template-columns: 1.1fr 1fr 1fr; align-items: center; gap: 6px;
-  padding: 3px 10px; border-top: 1px solid var(--surface-contour);
-}
-.ligne-map:first-child { border-top: 0; }
-.ligne-map.entetes { background: var(--surface); color: var(--texte-faible); font-size: .75rem; }
-.ligne-map .role { font-size: .8125rem; }
-.cellule {
-  background: var(--surface-haut); color: var(--texte); border: 1px solid transparent;
-  border-radius: 8px; padding: 5px 8px; cursor: pointer; line-height: 1.2;
-  font-size: .8125rem; text-align: center; min-height: 28px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.cellule:hover, .cellule:focus-visible { border-color: var(--accent); }
-.cellule.vide { color: var(--texte-faible); }
-.cellule.ecoute { background: var(--accent); color: var(--sur-accent); }
-
-.choix-pad { display: flex; align-items: center; gap: 10px; font-size: .9375rem; color: var(--texte-faible); }
-.choix-pad select {
-  background: var(--surface-haut); color: var(--texte); font: inherit; font-size: .9375rem;
-  border: 1px solid var(--surface-contour); border-radius: var(--rayon-s); padding: 9px 12px;
-}
-
-.ligne-map.raccourci { background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.ligne-map.raccourci .role { color: var(--accent); }
-.temoin {
-  font-size: .8125rem; color: var(--texte-faible);
-  border: 1px solid var(--surface-contour); border-radius: 999px; padding: 6px 14px;
-  transition: background .1s ease, color .1s ease;
-}
-.temoin.allume { background: var(--accent); color: var(--sur-accent); border-color: transparent; }
-
-/* ------------------------------------------- bibliothèque : « Autres jeux » */
-
-.liste-compacte {
-  display: grid; gap: 4px;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  border-top: 1px solid var(--surface-contour); padding-top: 10px;
-}
-.ligne-jeu {
-  border: 0; border-radius: var(--rayon-s); background: transparent; color: var(--texte);
-  text-align: left; cursor: pointer; padding: 8px 12px; font-size: .9375rem;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.ligne-jeu:hover, .ligne-jeu:focus-visible { background: var(--surface-haut); }
-.titre-section { margin: 26px 0 10px; font-size: 1.0625rem; font-weight: 500; }
-
-.slot .alerte { color: #ffb4ab; font-size: .8125rem; margin-top: 2px; }
-.slot.incompatible { border-color: var(--accent-sombre); }
-.slot[disabled] { opacity: .55; cursor: not-allowed; }
-
-/* Boutons de la barre EmulatorJS que sa configuration ne permet pas de retirer
-   (« Context Menu », et « Play » que la pause réaffiche en style en ligne). */
-#scene .ejs_menu_button.bouton-masque { display: none !important; }
-
-/* ------------------------------------- mappage : tableau à gauche, manette à droite */
-
-.map-colonnes { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
-.map-gauche { width: 550px; max-width: 100%; }
-.map-droite { flex: 1 1 280px; display: flex; justify-content: center; }
-.map-droite img {
-  width: 100%; max-height: 62vh; object-fit: contain;
-  border-radius: var(--rayon-m); background: #fff;
-}
-/* En haut de page, les onglets et le choix du périphérique restent compacts. */
-.joueurs { margin-bottom: 10px; }
-.onglet { padding: 6px 16px; font-size: .875rem; }
-.entete-console { margin-bottom: 12px; }
-
-.slot .avis { color: var(--accent); font-size: .8125rem; margin-top: 2px; }
 
 /* Voile de restauration : masque le démarrage du jeu et les deux applications
    successives de l'état, le temps que l'image soit stable. */
@@ -423,52 +381,162 @@ button { font: inherit; }
   background: #000; color: var(--texte-faible); font-size: .9375rem;
 }
 
+/* Boutons de la barre EmulatorJS que sa configuration ne permet pas de retirer
+   (« Context Menu », et « Play » que la pause réaffiche en style en ligne). */
+#scene .ejs_menu_button.bouton-masque { display: none !important; }
+
+/* --------------------------------------------------------------- messages */
+
+#messages {
+  position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%);
+  z-index: 30; display: flex; flex-direction: column; gap: 8px; align-items: center;
+  pointer-events: none; width: max-content; max-width: 92vw;
+}
+.message {
+  background: var(--texte); color: var(--fond);
+  border-radius: var(--rayon-s); padding: 12px 20px;
+  font-size: .9375rem; font-weight: 600;
+}
+.message.erreur { background: #a3261d; color: #fff; }
+
+/* ------------------------------------------------------- mappage des touches */
+
+.feuille.etroite { width: min(440px, 100%); }
+.feuille.etroite h2 { font-size: 1.5rem; margin-bottom: 14px; }
+.feuille.etroite .secondaire { font-size: .9375rem; }
+.feuille.large { width: min(960px, 100%); }
+#mappage-contenu { margin-top: 18px; }
+
+.entete-console { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+
+/* En haut de page, les onglets et le choix du périphérique restent compacts. Les flèches et la croix choisissent
+   l'élément voisin d'après sa position (navigation/focus.js) : les largeurs fixées ici (onglets, liste des
+   manettes, bouton Enregistrer) gardent les mêmes voisins ; les changer peut dérouter la croix. */
+.joueurs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.onglet {
+  min-height: 40px; border: 0; border-radius: var(--rayon-s); cursor: pointer;
+  background: var(--surface-haut); color: var(--texte); width: 89px; padding: 0; font-size: .875rem; font-weight: 650;
+}
+.onglet:hover { background: var(--surface-vive); }
+.onglet[aria-selected="true"] { background: var(--accent); color: var(--sur-accent); }
+.onglet[aria-selected="true"]:focus-visible { outline-color: #fff; }
+
+#enregistrer { min-width: 267px; }
+#enregistrer:disabled { min-width: 290px; }
+#pad-joueur { min-width: 345px; }
+#relire-manettes { min-width: 214px; }
+.mappage { border-radius: var(--rayon-m); background: var(--surface); overflow: hidden; padding-top: 4px; }
+.feuille .mappage { background: #242428; }
+.ligne-map {
+  display: grid; grid-template-columns: 1.1fr 1fr 1fr; align-items: center; gap: 6px;
+  padding: 3px 10px;
+}
+.ligne-map.entetes { color: var(--texte-faible); font-size: .8125rem; font-weight: 600; }
+.ligne-map.entetes span + span { text-align: center; }
+.ligne-map .role { font-size: .875rem; font-weight: 500; }
+.cellule {
+  background: var(--surface-vive); color: var(--texte); border: 0;
+  border-radius: 8px; padding: 3px 8px; cursor: pointer; line-height: 1.2;
+  font-size: .8125rem; font-weight: 500; text-align: center; min-height: 28px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cellule:hover { background: var(--accent-moyen); }
+.cellule:focus-visible { outline-width: 2px; outline-offset: 0; }   /* lignes serrées, coins du tableau rognés */
+.cellule.vide { color: var(--texte-faible); padding: 3px 8px; }
+.ligne-map.raccourci { background: var(--accent-fonce); }
+.ligne-map.raccourci .role { color: var(--accent-clair); font-weight: 650; }
+.ligne-map.raccourci .cellule { background: var(--accent-moyen); }
+.ligne-map .cellule.ecoute { background: var(--accent); color: var(--sur-accent); font-weight: 650; }
+.ligne-map .cellule.ecoute:focus-visible { outline-color: #fff; }
+
+.choix-pad { display: flex; align-items: center; gap: 10px; font-size: .9375rem; max-width: 100%; }
+.choix-pad select {
+  min-width: 0; max-width: 100%; height: 44px; padding: 0 12px;
+  background: var(--surface-haut); color: var(--texte); font: inherit; font-size: .9375rem;
+  border: 0; border-radius: var(--rayon-s);
+}
+/* Libellé et liste des manettes dans une même capsule. */
+.choix-pad:has(#pad-joueur) {
+  gap: 10px; padding-left: 14px; border-radius: var(--rayon-s); background: var(--surface);
+  font-size: .875rem; font-weight: 600;
+}
+.feuille .choix-pad:has(#pad-joueur) { background: #242428; }
+
+.temoin {
+  font-size: .875rem; color: var(--texte-faible);
+  background: var(--surface); border-radius: var(--rayon-s); padding: 8px 14px;
+  transition: background .1s ease, color .1s ease;
+}
+.feuille .temoin { background: #242428; }
+.temoin.allume { background: var(--accent); color: var(--sur-accent); }
+
+/* ------------------------------------- mappage : tableau à gauche, manette à droite */
+
+.map-colonnes { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.map-gauche { width: 550px; max-width: 100%; }
+.map-droite { flex: 1 1 280px; display: flex; justify-content: center; }
+.map-droite img {
+  width: 100%; max-height: 62vh; object-fit: contain;
+  border-radius: 18px; background: #fff;
+}
+
+/* ------------------------------------------- bibliothèque : « Autres jeux » */
+
+.liste-compacte {
+  display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.ligne-jeu {
+  min-height: 44px; border: 0; border-radius: var(--rayon-s); background: var(--surface); color: var(--texte);
+  text-align: left; cursor: pointer; padding: 0 16px; font-size: .9375rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ligne-jeu:hover, .ligne-jeu:focus-visible { background: var(--surface-vive); }
+.titre-section { margin: 30px 0 14px; font-size: 1.375rem; }
+.entete-console + .titre-section { margin-top: 24px; }
+
 /* ---------------------------------------------------------- codes de triche */
 
 /* La confirmation de suppression s'ouvre par-dessus la fenêtre des codes. */
 #confirmation { z-index: 25; }
 
-.codes { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
-.code-ligne { display: flex; align-items: center; gap: 6px; }
+.codes { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.code-ligne { display: flex; align-items: center; gap: 8px; }
 .code-bascule {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px;
-  text-align: left; cursor: pointer; padding: 10px 14px;
-  border: 1px solid var(--surface-contour); border-radius: var(--rayon-s);
+  flex: 1; min-width: 0; min-height: 60px; display: flex; align-items: center; gap: 16px;
+  text-align: left; cursor: pointer; padding: 8px 16px;
+  border: 0; border-radius: var(--rayon-m);
   background: var(--surface-haut); color: var(--texte);
 }
-.code-bascule:hover, .code-bascule:focus-visible { border-color: var(--accent); }
+.code-bascule:hover { background: var(--surface-vive); }
 .code-texte { display: flex; flex-direction: column; min-width: 0; }
-.code-nom { font-size: .9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.code-nom { font-size: .9375rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .code-valeur {
   font-family: ui-monospace, monospace; font-size: .8125rem; color: var(--texte-faible);
   overflow-wrap: anywhere;
 }
-/* Interrupteur Material : piste et pastille, l'état vient de aria-pressed. */
+/* Interrupteur : piste et pastille, l'état vient de aria-pressed. */
 .interrupteur {
-  flex: none; position: relative; width: 44px; height: 24px; border-radius: 999px;
-  background: var(--surface-contour); transition: background .15s ease;
+  flex: none; position: relative; width: 46px; height: 26px; border-radius: 999px;
+  background: #4a4a51; transition: background .15s ease;
 }
 .interrupteur::after {
-  content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px;
-  border-radius: 999px; background: var(--texte-faible); transition: transform .15s ease, background .15s ease;
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+  border-radius: 999px; background: #c3c1c8; transition: transform .15s ease, background .15s ease;
 }
 .code-bascule[aria-pressed="true"] .interrupteur { background: var(--accent); }
 .code-bascule[aria-pressed="true"] .interrupteur::after { transform: translateX(20px); background: var(--sur-accent); }
-.code-bascule[aria-pressed="false"] .code-nom { color: var(--texte-faible); }
-.code-effacer { flex: none; color: #ffb4ab; }
+.code-bascule[aria-pressed="false"] .code-nom { color: #b9b7be; }
+.code-effacer { color: var(--suppression); }
+.code-effacer svg { width: 20px; height: 20px; }
 
-.code-ajout {
-  display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 14px;
-  padding-top: 14px; border-top: 1px solid var(--surface-contour);
-}
+.code-ajout { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 20px; }
 .code-ajout input {
-  min-width: 0; background: var(--surface); color: var(--texte); font: inherit; font-size: .9375rem;
-  border: 1px solid var(--surface-contour); border-radius: var(--rayon-s); padding: 10px 12px;
+  min-width: 0; height: 46px; background: var(--surface-vive); color: var(--texte); font: inherit; font-size: .9375rem;
+  border: 0; border-radius: var(--rayon-s); padding: 0 14px;
 }
-.code-ajout input:focus-visible { outline-offset: 0; }
 #code-code { font-family: ui-monospace, monospace; text-transform: uppercase; }
 #code-code::placeholder { text-transform: none; font-family: var(--police); }
-.code-ajout input::placeholder { color: var(--texte-faible); }
 
 /* ------------------------------------------------- écrans étroits ou tactiles */
 /* En fin de fichier : ces règles doivent l'emporter sur toutes les précédentes. */
@@ -477,24 +545,28 @@ button { font: inherit; }
 @media (max-width: 640px), (max-height: 560px) {
   .vue { padding: 16px 12px 96px; }
   .barre { padding: 8px 12px; gap: 8px; }
-  .barre h1 { font-size: 1.125rem; flex: 0 1 auto; }
+  .barre h1 { font-size: 1.375rem; flex: 0 1 auto; }
   /* La recherche cède sa place au titre avant de descendre sous 5 rem. */
   .barre-fin { gap: 8px; flex: 1 1 0; min-width: 0; justify-content: flex-end; }
-  #recherche { flex: 1 1 auto; min-width: 5rem; max-width: 14rem; width: auto; padding: 8px 14px; }
-  .pastille { padding: 5px 10px; }
+  #recherche { flex: 1 1 auto; min-width: 5rem; max-width: 14rem; width: auto; padding: 0 12px; }
+  .pastille { padding: 0 10px; font-size: .8125rem; }
   /* Cartes plus petites : textes et marges suivent. */
-  .carte-console .legende { padding: 8px 12px 10px; }
-  .carte-console .legende h2 { font-size: 1rem; }
-  .carte-console .legende .secondaire { font-size: .75rem; }
-  .carte-jeu .nom { padding: 8px 10px; font-size: .8125rem; }
+  .carte-console { border-radius: var(--rayon-m); }
+  .carte-console .legende { padding: 2px 12px 12px; }
+  .carte-console .legende h2 { font-size: 1.1875rem; }
+  .carte-console .legende .secondaire { font-size: .8125rem; }
+  .carte-jeu .nom { gap: 4px; padding: 9px 11px 11px; font-size: .875rem; line-height: 1.3; }
   .carte-jeu .miniature { font-size: 1.5rem; }
-  .titre-section { margin: 18px 0 8px; }
+  .titre-section { margin: 20px 0 10px; font-size: 1.25rem; }
+  .entete-console + .titre-section { margin-top: 16px; }
   .liste-compacte { grid-template-columns: 1fr; }
   .voile { padding: 10px; }
-  .feuille { padding: 18px; border-radius: var(--rayon-m); }
-  .slot .infos { padding: 6px 10px; font-size: .8125rem; }
+  .feuille { padding: 18px; border-radius: 18px; }
+  .feuille h2 { font-size: 1.375rem; }
+  .sur-centre h2 { font-size: 1.6875rem; }
+  .slot .infos { padding: 6px 10px 10px; font-size: .8125rem; }
   .slot .infos strong { font-size: .875rem; }
-  .code-bascule { padding: 8px 10px; gap: 10px; }
+  .code-bascule { padding: 8px 12px; gap: 12px; }
 }
 
 /* Appareil sans souris : les raccourcis clavier du pied de page ne servent à
@@ -514,21 +586,27 @@ button { font: inherit; }
   .feuille .actions { margin-top: 10px; }
   .slots { margin-top: 10px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
   .slot .apercu { font-size: .75rem; }
-  .slot .infos { padding: 5px 8px; }
+  .slot .infos { padding: 5px 8px 8px; }
   .slot .infos strong { font-size: .8125rem; }
   .slot .infos p { font-size: .75rem; }
   #surimpression { padding: 12px 16px 64px; overflow-y: auto; }
-  .sur-centre { gap: 2px; }
-  .sur-centre h2 { font-size: 1.25rem; }
+  /* Étiquette de la console à côté du titre : une ligne de gagnée. */
+  .sur-centre { flex-flow: row wrap; justify-content: center; gap: 4px 10px; max-width: 520px; }
+  .sur-centre h2 { font-size: 1.3125rem; }
+  #sur-slot { width: 100%; }
   .surimpression-actions {
     display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-    width: min(520px, 92vw); margin-top: 10px;
+    width: min(520px, 92vw); margin-top: 8px;
   }
-  .grand { height: 40px; font-size: .9375rem; padding: 0 12px; }
+  .grand { height: 44px; min-height: 0; font-size: .9375rem; padding: 0 12px; }
   .surimpression-bas { display: none; }
 }
 
-/* Téléphone en portrait : description, code et bouton l'un sous l'autre. */
+/* Téléphone en portrait : toujours deux consoles, jeux ou sauvegardes par ligne ; description, code et bouton l'un sous l'autre ; libellé au-dessus de la liste des manettes. */
 @media (max-width: 640px) {
+  .consoles, .jeux, .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .code-ajout { grid-template-columns: 1fr; }
+  .choix-pad { flex-wrap: wrap; }
+  #pad-joueur { min-width: 0; width: 100%; }
+  .choix-pad:has(#pad-joueur), .feuille .choix-pad:has(#pad-joueur) { gap: 4px; width: 100%; padding: 0; background: none; }
 }

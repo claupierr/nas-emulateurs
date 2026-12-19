@@ -366,6 +366,25 @@ class PageEtRoutes(unittest.TestCase):
                                     headers={"If-None-Match": r.headers["etag"]}).status_code, 304)
         self.assertNotIn("cache-control", client.get("/static/css/app.css").headers)
 
+    def test_police_hebergee(self):
+        # Chaque fichier nommé par la feuille de style ou préchargé par la page est servi ; aucune police d'un site tiers
+        css = client.get("/static/css/app.css").text
+        page = client.get("/").text
+        urls = set(re.findall(r'url\("([^"]+)"\)', css)) | set(re.findall(r'rel="preload" href="([^"]+)"', page))
+        self.assertTrue(urls)
+        for url in sorted(urls):
+            with self.subTest(url=url):
+                self.assertTrue(url.startswith("/static/fonts/"))
+                r = client.get(url)
+                self.assertEqual((r.status_code, r.content[:4]), (200, b"wOF2"))
+
+    def test_dessin_pour_chaque_console(self):
+        from emu.catalogue import CONSOLES
+        dessins = client.get("/static/js/consoles/dessins.js").text
+        for c in CONSOLES:
+            with self.subTest(console=c["id"]):
+                self.assertRegex(dessins, rf"(?m)^  {c['id']}: ")
+
     def test_url_inconnue_donne_la_page(self):
         self.assertIn("<!DOCTYPE html>", client.get("/c/nes/quelque/chose").text)
 

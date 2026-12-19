@@ -23,7 +23,7 @@ CROIX = [[4, "Haut"], [5, "Bas"], [6, "Gauche"], [7, "Droite"]]
 CONSOLES = [
     {
         "id": "nes", "nom": "NES", "constructeur": "Nintendo, 1983",
-        "core": "nes", "coeurs": ["fceumm", "nestopia"], "scheme": "nes", "couleur": "#E53935",
+        "core": "nes", "coeurs": ["fceumm", "nestopia"], "scheme": "nes", "couleur": "#F0655A",
         "jetons": {"NES", "FAMICOM", "FC"},
         "motifs": ["NINTENDOENTERTAINMENT"],
         "ext": [".nes", ".fds", ".unf", ".unif", ".zip", ".7z"],
@@ -34,7 +34,7 @@ CONSOLES = [
     },
     {
         "id": "snes", "nom": "Super NES", "constructeur": "Nintendo, 1990",
-        "core": "snes", "coeurs": ["snes9x", "snes9x2010", "snes9x2005"], "scheme": "snes", "couleur": "#7E57C2",
+        "core": "snes", "coeurs": ["snes9x", "snes9x2010", "snes9x2005"], "scheme": "snes", "couleur": "#A98BEA",
         "jetons": {"SNES", "SFC"},
         "motifs": ["SUPERNINTENDO", "SUPERFAMICOM", "SUPERNES"],
         "ext": [".sfc", ".smc", ".fig", ".swc", ".zip", ".7z"],
@@ -45,7 +45,7 @@ CONSOLES = [
     },
     {
         "id": "gb", "nom": "Game Boy", "constructeur": "Nintendo, 1989",
-        "core": "gb", "coeurs": ["gambatte", "mgba"], "scheme": "gb", "couleur": "#43A047",
+        "core": "gb", "coeurs": ["gambatte", "mgba"], "scheme": "gb", "couleur": "#5CC278",
         "jetons": {"GB", "GBC", "GAMEBOY"},
         "motifs": ["GAMEBOY"],
         "ext": [".gb", ".gbc", ".dmg", ".zip", ".7z"],
@@ -56,7 +56,7 @@ CONSOLES = [
     },
     {
         "id": "megadrive", "nom": "Mega Drive", "constructeur": "Sega, 1988",
-        "core": "segaMD", "coeurs": ["genesis_plus_gx", "picodrive"], "scheme": "segaMD", "couleur": "#1E88E5",
+        "core": "segaMD", "coeurs": ["genesis_plus_gx", "picodrive"], "scheme": "segaMD", "couleur": "#5FA4F2",
         "jetons": {"MD", "SMD", "GENESIS", "MEGADRIVE"},
         "motifs": ["MEGADRIVE", "SEGAGENESIS"],
         "ext": [".md", ".gen", ".smd", ".bin", ".zip", ".7z"],
@@ -67,7 +67,7 @@ CONSOLES = [
     },
     {
         "id": "n64", "nom": "Nintendo 64", "constructeur": "Nintendo, 1996",
-        "core": "n64", "coeurs": ["mupen64plus_next", "parallel_n64"], "scheme": "n64", "couleur": "#00ACC1",
+        "core": "n64", "coeurs": ["mupen64plus_next", "parallel_n64"], "scheme": "n64", "couleur": "#3FC0D0",
         "jetons": {"N64"},
         "motifs": ["NINTENDO64"],
         "ext": [".n64", ".z64", ".v64", ".zip", ".7z"],
@@ -80,7 +80,7 @@ CONSOLES = [
     },
     {
         "id": "neogeo", "nom": "Neo Geo", "constructeur": "SNK, 1990",
-        "core": "arcade", "coeurs": ["fbneo", "mame2003_plus", "mame2003"], "scheme": "arcade", "couleur": "#FB8C00",
+        "core": "arcade", "coeurs": ["fbneo", "mame2003_plus", "mame2003"], "scheme": "arcade", "couleur": "#F5A13C",
         "jetons": {"NEOGEO", "NEO", "NG", "MVS", "AES"},
         "motifs": ["NEOGEO"],
         "ext": [".zip", ".7z", ".neo"],

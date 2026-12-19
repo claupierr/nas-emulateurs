@@ -9,7 +9,7 @@ import { art } from "../consoles/dessins.js";
 import { focusPremier } from "../navigation/focus.js";
 
 export async function pageAccueil() {
-  document.documentElement.style.setProperty("--accent", "#d0bcff");
+  document.documentElement.style.setProperty("--accent", "#f4f3f1");
   majBarre({ titre: "Consoles", retour: false, recherche: false });
   majAide([
     "<b>Flèches</b> ou <b>croix de la manette</b> pour se déplacer",
@@ -28,8 +28,8 @@ export async function pageAccueil() {
       </div>
       <div class="consoles">
         ${etat.consoles.map((c) => `
-        <button class="carte-console nav" data-console="${c.id}" data-vide="${c.jeux ? 0 : 1}">
-          ${art(c.id, c.couleur)}
+        <button class="carte-console nav" data-console="${c.id}" data-vide="${c.jeux ? 0 : 1}" style="--accent:${c.couleur}">
+          ${art(c.id)}
           <span class="legende">
             <h2>${h(c.nom)}</h2>
             <p class="secondaire">${c.jeux ? `${c.jeux} jeu${c.jeux > 1 ? "x" : ""}` : "aucun jeu trouvé"}

@@ -36,7 +36,8 @@ browser ──► FastAPI (web/app.py) ──► ROM folders (read-only)
 | `web/static/js/main.js` | page entry point (ES module): initialises each part in a fixed order |
 | `web/static/js/*/` | ES modules by role: `commun/` (DOM, API, messages, shared state), `consoles/` (key names, drawings; the console catalogue itself — names, cores, button roles, controller pictures, cheat formats — lives in `web/emu/catalogue.py` and reaches the page through the API), `navigation/`, `fenetres/` (confirmation, save slots), `mappage/` (controller mapping), `manettes/` (gamepad detection and loop), `bibliotheque/` (home, console page, routing), `lecteur/` (game player: EmulatorJS setup, overlay menu, save states, gamepad bridge, shortcuts, cheats) |
 | `web/static/js/diag.js` | browser-console diagnostic toolbox, loaded on demand (reads `window.EMU_DIAG`) |
-| `web/static/css/app.css` | styles (Material-inspired dark theme) |
+| `web/static/css/app.css` | styles (flat dark theme; every shade derives from the console's own colour) |
+| `web/static/fonts/` | Bricolage Grotesque, self-hosted (SIL Open Font License, `OFL.txt`) |
 | `web/static/img/` | controller illustrations shown on the mapping page |
 | `emulateurs-web.service` | example systemd unit |
 | `EMULATEURS.md` | detailed reference documentation (French) |
