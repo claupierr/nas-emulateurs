@@ -1,0 +1,38 @@
+# Réglages propres à cette machine
+.env
+
+# Données : sauvegardes de parties, vignettes, réglages par console
+saves/
+config/
+
+# Jeux et BIOS : jamais dans git, où qu'ils soient
+roms/*.*
+!roms/LISEZ-MOI.txt
+roms/*/*
+!roms/*/.gitkeep
+*.zip
+*.7z
+*.nes
+*.fds
+*.sfc
+*.smc
+*.gb
+*.gbc
+*.gen
+*.smd
+*.n64
+*.z64
+*.v64
+*.neo
+# .md : aussi l'extension des jeux Mega Drive, d'où les exceptions nommées
+*.md
+!/README.md
+!/docs/EMULATORJS.md
+
+# EmulatorJS, s'il est hébergé localement (plusieurs centaines de Mo)
+web/static/emulatorjs/
+
+__pycache__/
+.venv/
+notes.txt
+*.bak-*

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 384" width="704" height="384" font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">
+<rect x="255" y="52" width="14" height="52" rx="5" fill="#55555e"/>
+<rect x="250" y="84" width="24" height="5" rx="2" fill="#6b6b75"/>
+<rect x="250" y="74" width="24" height="5" rx="2" fill="#6b6b75"/>
+<rect x="148" y="98" width="412" height="174" rx="10" fill="#d4d1cb"/>
+<rect x="162" y="126" width="384" height="132" rx="6" fill="#232327"/>
+<rect x="290" y="126" width="114" height="16" rx="5" fill="#85837f"/>
+<rect x="290" y="150" width="114" height="18" rx="5" fill="#85837f"/>
+<rect x="290" y="246" width="114" height="12" rx="5" fill="#85837f"/>
+<rect x="290" y="198" width="114" height="40" rx="7" fill="#d4d1cb"/>
+<rect x="302.0" y="211.5" width="36" height="13" rx="6.5" fill="#232327" transform="rotate(0 320 218)"/>
+<rect x="356.0" y="211.5" width="36" height="13" rx="6.5" fill="#232327" transform="rotate(0 374 218)"/>
+<text x="320" y="186.6" font-size="13" fill="#f0655a">SELECT</text>
+<text x="374" y="186.6" font-size="13" fill="#f0655a">START</text>
+<path d="M208 150h28v28h28v28h-28v28h-28v-28h-28v-28h28z" fill="#3a3a41"/>
+<path d="M222 154.76l7.84 15.68h-15.68zM222 229.24l7.84 -15.68h-15.68zM184.76 192l15.68 7.84v-15.68zM259.24 192l-15.68 7.84v-15.68z" fill="#85858f"/>
+<rect x="421" y="166" width="50" height="50" rx="7" fill="#d4d1cb"/>
+<circle cx="446" cy="191" r="19" fill="#d8322a"/>
+<rect x="471" y="166" width="50" height="50" rx="7" fill="#d4d1cb"/>
+<circle cx="496" cy="191" r="19" fill="#d8322a"/>
+<text x="446" y="240.6" font-size="16" fill="#f0655a">B</text>
+<text x="496" y="240.6" font-size="16" fill="#f0655a">A</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 384" width="704" height="384" font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">
+<rect x="345" y="28" width="14" height="52" rx="5" fill="#55555e"/>
+<rect x="340" y="60" width="24" height="5" rx="2" fill="#6b6b75"/>
+<rect x="340" y="50" width="24" height="5" rx="2" fill="#6b6b75"/>
+<path d="M352 74C416 74 440 80 480 88C540 100 578 150 578 214C578 272 548 326 512 326C480 326 470 262 424 262H280C234 262 224 326 192 326C156 326 126 272 126 214C126 150 164 100 224 88C264 80 288 74 352 74z" fill="#50505a"/>
+<circle cx="229" cy="196" r="72" fill="#36363d"/>
+<circle cx="229" cy="196" r="50" fill="#1b1b1e"/>
+<path d="M215.5 154h27v28.5h28.5v27h-28.5v28.5h-27v-28.5h-28.5v-27h28.5z" fill="#55555e"/>
+<path d="M229 158.59l7.56 15.12h-15.12zM229 233.41l7.56 -15.12h-15.12zM191.59 196l15.12 7.56v-15.12zM266.41 196l-15.12 7.56v-15.12z" fill="#a3a3ad"/>
+<ellipse cx="476" cy="194" rx="84" ry="70" fill="#36363d" transform="rotate(-18 476 194)"/>
+<circle cx="433" cy="231" r="21" fill="#74747e"/>
+<text x="433" y="238" font-size="20" fill="#fff">A</text>
+<circle cx="479" cy="211" r="21" fill="#74747e"/>
+<text x="479" y="218" font-size="20" fill="#fff">B</text>
+<circle cx="525" cy="194" r="21" fill="#74747e"/>
+<text x="525" y="201" font-size="20" fill="#fff">C</text>
+<circle cx="418" cy="184" r="15" fill="#74747e"/>
+<text x="418" y="188.9" font-size="14" fill="#fff">X</text>
+<circle cx="458" cy="164" r="15" fill="#74747e"/>
+<text x="458" y="168.9" font-size="14" fill="#fff">Y</text>
+<circle cx="499" cy="153" r="15" fill="#74747e"/>
+<text x="499" y="157.9" font-size="14" fill="#fff">Z</text>
+<rect x="329.0" y="189.5" width="46" height="17" rx="8.5" fill="#74747e" transform="rotate(0 352 198)"/>
+<text x="352" y="226.2" font-size="12" fill="#a3a3ad">START</text>
+<rect x="335.0" y="144.0" width="34" height="12" rx="6.0" fill="#74747e" transform="rotate(0 352 150)"/>
+<text x="352" y="138.2" font-size="12" fill="#a3a3ad">MODE</text>
+</svg>

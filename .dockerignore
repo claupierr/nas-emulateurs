@@ -1,0 +1,18 @@
+# Rien de personnel ni d'inutile dans l'image : jeux, sauvegardes, réglages locaux, historique git, tests, documentation
+.git
+.gitignore
+.env
+**/.env
+.venv
+roms
+saves
+config
+docs
+systemd
+tests
+**/__pycache__
+**/*.bak-*
+*.md
+notes.txt
+Dockerfile
+docker-compose.yml

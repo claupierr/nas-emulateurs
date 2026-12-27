@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Consoles</title>
+<link rel="preload" href="/static/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/app.css?v={{V}}">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23141416'/><rect x='6' y='11' width='20' height='12' rx='5' fill='%23f0655a'/><rect x='9.5' y='15.5' width='5' height='2' rx='1' fill='%23141416'/><rect x='11' y='14' width='2' height='5' rx='1' fill='%23141416'/><circle cx='21' cy='16.5' r='1.6' fill='%23141416'/></svg>">
+</head>
+<body>
+
+<!-- ------------------------------------------------------------------ menus -->
+<div id="appli">
+  <header class="barre">
+    <button class="icone nav" id="retour" hidden aria-label="Retour">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>
+    </button>
+    <h1 id="titre-barre">Consoles</h1>
+    <div class="barre-fin">
+      <input type="search" id="recherche" class="nav" placeholder="Chercher un jeu" hidden
+             autocomplete="off" spellcheck="false">
+      <button class="pastille nav" id="manettes" title="Chercher les manettes">⟳ manettes</button>
+    </div>
+  </header>
+
+  <main id="vue" class="vue"></main>
+
+  <footer class="aide" id="aide"></footer>
+</div>
+
+<!-- ----------------------------------------------------------- choix de slot -->
+<div class="voile" id="dialogue" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="dialogue-titre">
+    <h2 id="dialogue-titre">Emplacement de sauvegarde</h2>
+    <p id="dialogue-aide" class="secondaire"></p>
+    <div class="slots" id="slots"></div>
+    <div class="actions">
+      <button class="texte nav" id="dialogue-annuler">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- -------------------------------------------------------- confirmation -->
+<div class="voile" id="confirmation" hidden>
+  <div class="feuille etroite" role="alertdialog" aria-labelledby="confirmation-titre">
+    <h2 id="confirmation-titre"></h2>
+    <p class="secondaire" id="confirmation-texte"></p>
+    <div class="actions">
+      <button class="texte nav" id="confirmation-non">Annuler</button>
+      <button class="rempli nav" id="confirmation-oui">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- --------------------------------------- mappage par-dessus un jeu en pause -->
+<div class="voile" id="mappage" hidden>
+  <div class="feuille large" role="dialog" aria-modal="true" aria-labelledby="mappage-titre">
+    <h2 id="mappage-titre">Manettes et touches</h2>
+    <p class="secondaire">La partie est en pause. Les réglages s'appliquent dès la fermeture.</p>
+    <div id="mappage-contenu"></div>
+    <div class="actions">
+      <button class="rempli nav" id="mappage-fermer">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ------------------------------------- codes de triche du jeu en pause -->
+<div class="voile" id="triche" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="triche-titre">
+    <h2 id="triche-titre">Codes de triche</h2>
+    <p class="secondaire" id="triche-aide"></p>
+    <div class="codes" id="codes-liste"></div>
+    <div class="code-ajout">
+      <input type="text" class="nav" id="code-nom" placeholder="Description (ex. vie infinie)"
+             autocomplete="off" spellcheck="false" maxlength="120">
+      <input type="text" class="nav" id="code-code" placeholder="Code (ex. SXIOPO)"
+             autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="1000">
+      <button class="tonal nav" id="code-ajouter">Ajouter</button>
+    </div>
+    <div class="actions">
+      <button class="rempli nav" id="triche-fermer">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ------------------------------------------------------------------- jeu -->
+<div id="scene" hidden>
+  <div id="game"></div>
+
+  <div id="voile" hidden><span class="spin"></span><span>Restauration de la sauvegarde…</span></div>
+
+  <!-- Écrans tactiles seulement (voir app.css) : ni Échap ni souris pour ouvrir le menu. -->
+  <button class="icone" id="btn-menu-tactile" hidden aria-label="Menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+  </button>
+
+  <div id="surimpression" hidden>
+    <div class="sur-centre">
+      <p id="sur-console"></p>
+      <h2 id="sur-titre"></h2>
+      <p class="secondaire" id="sur-slot"></p>
+      <div class="surimpression-actions">
+        <button class="grand rempli nav" id="btn-plein-ecran" hidden>Reprendre en plein écran</button>
+        <button class="grand rempli nav" id="btn-reprendre">Reprendre</button>
+        <button class="grand tonal nav" id="btn-sauver">Sauvegarder</button>
+        <button class="grand tonal nav" id="btn-charger">Charger</button>
+        <button class="grand tonal nav" id="btn-lissage">Activer le lissage</button>
+        <button class="grand tonal nav" id="btn-codes">Codes de triche</button>
+        <button class="grand tonal nav" id="btn-mappage">Manettes et touches</button>
+        <button class="grand quitter nav" id="btn-quitter">Quitter le jeu</button>
+      </div>
+    </div>
+    <p class="secondaire surimpression-bas" id="sur-aide"></p>
+  </div>
+
+  <div id="chargement">
+    <div class="charge-boite">
+      <p class="charge-ligne"><span class="spin"></span><span id="chargement-texte">Chargement…</span></p>
+      <p class="secondaire" id="chargement-detail"></p>
+      <div class="charge-actions">
+        <button class="texte nav" id="chargement-retour">Retour à la console</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="messages" aria-live="polite"></div>
+
+<script type="module" src="/static/js/main.js?v={{V}}"></script>
+</body>
+</html>

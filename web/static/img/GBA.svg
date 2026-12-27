@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 384" width="704" height="384" font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">
+<rect x="150" y="62" width="96" height="60" rx="20" fill="#8b88b0"/>
+<rect x="458" y="62" width="96" height="60" rx="20" fill="#8b88b0"/>
+<text x="184" y="81.25" font-size="15" fill="#fff">L</text>
+<text x="520" y="81.25" font-size="15" fill="#fff">R</text>
+<path d="M236 70Q352 58 468 70C500 72 524 90 544 92Q556 96 558 116L562 210Q562 252 532 262C500 270 480 290 446 294Q352 304 258 294C224 290 204 270 172 262Q142 252 142 210L146 116Q148 96 160 92C180 90 204 72 236 70z" fill="#dcdae8"/>
+<rect x="242" y="92" width="220" height="186" rx="20" fill="#2b2a35"/>
+<rect x="262" y="112" width="180" height="124" rx="5" fill="#a9b8a0"/>
+<path d="M182.5 138h21v21.5h21.5v21h-21.5v21.5h-21v-21.5h-21.5v-21h21.5z" fill="#4b4a5c"/>
+<path d="M193 141.57l5.88 11.76h-11.76zM193 198.43l5.88 -11.76h-11.76zM164.57 170l11.76 5.88v-11.76zM221.43 170l-11.76 5.88v-11.76z" fill="#a5a3ba"/>
+<circle cx="486" cy="176" r="17" fill="#4b4a5c"/>
+<text x="486" y="181.6" font-size="16" fill="#fff">B</text>
+<circle cx="526" cy="162" r="17" fill="#4b4a5c"/>
+<text x="526" y="167.6" font-size="16" fill="#fff">A</text>
+<circle cx="172" cy="222" r="8" fill="#4b4a5c"/>
+<circle cx="172" cy="244" r="8" fill="#4b4a5c"/>
+<text x="209" y="225.8" font-size="11" fill="#4b4a5c">START</text>
+<text x="209" y="247.8" font-size="11" fill="#4b4a5c">SELECT</text>
+<circle cx="487" cy="111" r="5" fill="#5cc278"/>
+<rect x="481.0" y="216.0" width="42" height="4" rx="2.0" fill="#a5a3ba" transform="rotate(-10 502 218)"/>
+<rect x="481.0" y="227.0" width="42" height="4" rx="2.0" fill="#a5a3ba" transform="rotate(-10 502 229)"/>
+<rect x="481.0" y="238.0" width="42" height="4" rx="2.0" fill="#a5a3ba" transform="rotate(-10 502 240)"/>
+<rect x="481.0" y="249.0" width="42" height="4" rx="2.0" fill="#a5a3ba" transform="rotate(-10 502 251)"/>
+</svg>

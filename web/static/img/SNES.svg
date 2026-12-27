@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 384" width="704" height="384" font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">
+<rect x="345" y="50" width="14" height="52" rx="5" fill="#55555e"/>
+<rect x="340" y="82" width="24" height="5" rx="2" fill="#6b6b75"/>
+<rect x="340" y="72" width="24" height="5" rx="2" fill="#6b6b75"/>
+<rect x="184" y="72" width="112" height="50" rx="18" fill="#6d6c78"/>
+<rect x="408" y="72" width="112" height="50" rx="18" fill="#6d6c78"/>
+<text x="240" y="90.6" font-size="16" fill="#fff">L</text>
+<text x="464" y="90.6" font-size="16" fill="#fff">R</text>
+<path d="M224 96H480a99 99 0 0 1 0 198c-38 0-62-20-84-34H308c-22 14-46 34-84 34a99 99 0 0 1 0-198z" fill="#b4b1bf"/>
+<circle cx="224" cy="195" r="58" fill="#a19eae"/>
+<path d="M210.5 153h27v28.5h28.5v27h-28.5v28.5h-27v-28.5h-28.5v-27h28.5z" fill="#1b1b1e"/>
+<path d="M224 157.59l7.56 15.12h-15.12zM224 232.41l7.56 -15.12h-15.12zM186.59 195l15.12 7.56v-15.12zM261.41 195l-15.12 7.56v-15.12z" fill="#4a4a52"/>
+<circle cx="480" cy="195" r="82" fill="#6d6c78"/>
+<rect x="461.0" y="147.0" width="38" height="38" rx="19.0" fill="#6d6c78" transform="rotate(0 480 166)"/>
+<circle cx="480" cy="150" r="20" fill="#f2c230"/>
+<text x="480" y="156.7" font-size="19" fill="#1b1b1e">X</text>
+<circle cx="435" cy="195" r="20" fill="#f2c230"/>
+<text x="435" y="201.7" font-size="19" fill="#1b1b1e">Y</text>
+<circle cx="525" cy="195" r="20" fill="#d8322a"/>
+<text x="525" y="201.7" font-size="19" fill="#fff">A</text>
+<circle cx="480" cy="240" r="20" fill="#d8322a"/>
+<text x="480" y="246.7" font-size="19" fill="#fff">B</text>
+<rect x="298.0" y="201.0" width="40" height="14" rx="7.0" fill="#55535f" transform="rotate(-45 318 208)"/>
+<rect x="348.0" y="201.0" width="40" height="14" rx="7.0" fill="#55535f" transform="rotate(-45 368 208)"/>
+<text x="312" y="246.2" font-size="12" fill="#3a3942">SELECT</text>
+<text x="364" y="246.2" font-size="12" fill="#3a3942">START</text>
+</svg>

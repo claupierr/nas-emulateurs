@@ -1,0 +1,11 @@
+Copiez vos jeux ici, dans le sous-dossier de leur console :
+
+  NES        .nes .fds .unf .unif .zip .7z
+  SNES       .sfc .smc .fig .swc .zip .7z
+  GameBoy    .gb .gbc .dmg .zip .7z
+  MegaDrive  .md .gen .smd .bin .zip .7z
+  N64        .n64 .z64 .v64 .zip .7z
+  NeoGeo     .zip .7z .neo (avec le BIOS neogeo.zip, version FBNeo)
+
+Un jeu ajouté apparaît en moins d'une minute, sans redémarrage. L'application lit ce dossier et n'y écrit jamais.
+Git ignore vos jeux : ils ne peuvent pas partir avec le code. Aucun jeu ni BIOS n'est fourni.

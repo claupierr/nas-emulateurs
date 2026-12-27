@@ -1,0 +1,18 @@
+# Démarrer : docker compose up -d        Mettre à jour : git pull && docker compose up -d --build
+services:
+  consoles:
+    build: .
+    image: consoles:local
+    container_name: consoles
+    restart: unless-stopped
+    ports:
+      # Le premier nombre est le port de l'adresse du site. Consoles n'a pas de mot de passe : réseau privé seulement.
+      # Pour n'y accéder que depuis cet ordinateur : "127.0.0.1:8097:8097"
+      - "8097:8097"
+    volumes:
+      # Vos jeux, en lecture seule. Pour un autre dossier, changer la partie avant le premier « : »
+      - ./roms:/app/roms:ro
+      - donnees:/app/data
+
+volumes:
+  donnees:
